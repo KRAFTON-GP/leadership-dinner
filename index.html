@@ -80,7 +80,7 @@ section{padding:60px 0 56px}
 .sec-head{margin:0 0 28px}
 .sec-head h2{font-size:clamp(28px, 5vw, 40px); font-weight:800; letter-spacing:-.02em; line-height:1.2; margin:0}
 .sec-head .en{color:var(--warm); font-size:16px; margin:6px 0 0}
-.sec-head .sub{color:var(--sub); margin:14px 0 0; word-break:keep-all; max-width:40em}
+.sec-head .sub{color:var(--sub); margin:14px 0 0; word-break:keep-all}
 
 /* 개요 카드 */
 .info{display:grid; grid-template-columns:1fr; gap:14px}
@@ -146,7 +146,7 @@ section{padding:60px 0 56px}
 .group{margin:0 0 40px}
 .group-head{margin:0 0 14px}
 .group-head h3{font-size:22px; font-weight:800; letter-spacing:-.02em; margin:0}
-.group-head p{margin:4px 0 0; color:var(--warm); font-size:15px; max-width:46em; word-break:keep-all}
+.group-head p{margin:4px 0 0; color:var(--warm); font-size:15px; word-break:keep-all}
 .people{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr; gap:14px}
 @media (min-width:760px){ .people{grid-template-columns:1fr 1fr; gap:18px} }
 .person{background:var(--surface); border:1px solid var(--card-line); border-radius:22px; box-shadow:var(--shadow); padding:20px 20px 16px; display:flex; flex-direction:column; gap:10px}
@@ -212,7 +212,6 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 .pgrid > div:first-child{padding-top:0}
 .pgrid > div:last-child{padding-bottom:0}
 .pgrid > div + div{border-top:1px solid var(--line)}
-.pgrid .org-about,.pgrid .quote{max-width:44em}
 .org-name{font-size:21px; font-weight:800; letter-spacing:-.015em; margin:0}
 .org-about{color:var(--sub); font-size:15px; margin:6px 0 0; word-break:keep-all}
 .org-proj{margin:12px 0 0; font-size:14px; color:var(--sub); white-space:pre-line}
@@ -715,7 +714,7 @@ function openSheet(id) {
   if (filled(sv.longest)) { const [a, b] = splitSub(sv.longest); facts.append(fact("Q2. 가장 오래 플레이한 게임", [a], b)); }
   if (filled(sv.element)) facts.append(fact("Q3. 좋아하는 게임 요소", list(sv.element)));
   if (filled(sv.type)) facts.append(fact("Q4. 게이머 유형", list(sv.type)));
-  if (filled(sv.character)) facts.append(fact("Q5. 최애, 추구미 캐릭터", [sv.character], sv.characterWhy, el("span", "fav-cap", "Favorite ♡")));
+  if (filled(sv.character)) facts.append(fact("Q5. 최애, 추구미 캐릭터", [sv.character], sv.characterWhy));
   if (!facts.childNodes.length) facts.append(el("p", "pending-note", "게임 취향 설문 응답을 준비하고 있어요."));
 
   const common = $("#pCommon"); common.textContent = "";
