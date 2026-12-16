@@ -54,8 +54,8 @@ button,input,textarea{font:inherit; color:inherit}
 .chips{display:flex; flex-wrap:wrap; gap:6px}
 
 /* 히어로 */
-.hero{position:relative; isolation:isolate; overflow:hidden; padding:calc(64px + env(safe-area-inset-top,0px)) 0 56px}
-.halo{position:absolute; z-index:-1; width:760px; height:760px; right:-300px; top:-380px; border-radius:50%; background:var(--tint); box-shadow:0 0 80px 30px color-mix(in srgb, var(--tint) 30%, transparent)}
+.hero{position:relative; isolation:isolate; overflow:hidden; padding:calc(56px + env(safe-area-inset-top,0px)) 0 48px}
+.halo{position:absolute; z-index:-1; width:560px; height:560px; right:-220px; top:-320px; border-radius:50%; background:var(--tint)}
 @media (max-width:759px){ .halo{width:360px; height:360px; right:-170px; top:-150px} .halo::after{inset:50px} }
 .halo::after{content:""; position:absolute; inset:90px; border:2px solid var(--tint-ring); border-radius:50%}
 .hero .wrap{text-align:center}
@@ -77,6 +77,37 @@ h1 .x{display:block; color:var(--accent); font-size:max(.62em, 20px); font-weigh
 section{padding:60px 0 56px}
 .band{position:relative; background:var(--band); box-shadow:0 0 0 100vmax var(--band); clip-path:inset(0 -100vmax)}
 .band .tblcard{background:var(--surface)}
+.ov-row{display:grid; grid-template-columns:1fr; gap:14px}
+.ov-row + .ov-row, .ov-row + .sub-card, .card + .card{margin-top:14px}
+.ov-row.tight{gap:10px}
+.ov-row > *{margin-top:0 !important}
+#overview > .card + .card, #overview > .ov-row + .card{margin-top:18px}
+#overview .card.group{margin-top:28px; padding:26px 22px 22px; border-radius:26px}
+#overview .card .big.mid{font-size:19px; line-height:1.45}
+.ov-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px}
+.ov-head .label{margin:0}
+.ov-head .total{margin:0; font-weight:800; font-size:16px}
+.sub-card{background:var(--band); border-radius:18px; padding:18px 20px 20px; min-width:0}
+.sub-card .k{margin:0; color:var(--warm); font-size:14px; font-weight:600; word-break:keep-all}
+.sub-card .v{margin:4px 0 0; font-size:22px; font-weight:800; letter-spacing:-.015em}
+.sub-card .big{font-size:21px; font-weight:700; letter-spacing:-.015em; line-height:1.35; margin:2px 0 0; word-break:keep-all}
+.sub-card .small{color:var(--warm); font-size:14.5px; margin:6px 0 0; word-break:keep-all}
+.group-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 18px}
+.group-top h3{display:flex; align-items:center; gap:12px; margin:0; font-size:clamp(22px, 4vw, 30px); font-weight:800; letter-spacing:-.02em}
+.badge{display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:var(--bg); font-size:13px; font-weight:800; border-radius:999px; padding:4px 11px; letter-spacing:0}
+.more{font-size:14px; font-weight:700; color:var(--accent-deep); text-underline-offset:3px}
+.course{list-style:none; counter-reset:c; display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0}
+.course li{counter-increment:c; display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--card-line); border-radius:999px; padding:6px 14px 6px 6px; font-size:15px; font-weight:600}
+.course li::before{content:counter(c); display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--bg); font-size:12px; font-weight:800}
+.notes{margin:8px 0 0; padding-left:18px; font-size:15px; line-height:1.6; word-break:keep-all}
+.notes li + li{margin-top:4px}
+.notes li::marker{color:var(--accent-ink)}
+@media (min-width:760px){
+  .ov-row.two{grid-template-columns:1fr 1fr}
+  .ov-row.place{grid-template-columns:1.7fr 1fr}
+  .ov-row.three{grid-template-columns:1.35fr 1fr 1.15fr}
+  #overview .card.group{padding:30px 30px 28px}
+}
 .sec-head{margin:0 0 28px}
 .sec-head h2{font-size:clamp(28px, 5vw, 40px); font-weight:800; letter-spacing:-.02em; line-height:1.2; margin:0}
 .sec-head .en{color:var(--warm); font-size:16px; margin:6px 0 0}
@@ -94,10 +125,7 @@ section{padding:60px 0 56px}
 [hidden]{display:none!important}
 .notice{margin-top:14px; padding:18px 22px; background:var(--panel); border-radius:18px; font-size:15px; color:var(--sub); word-break:keep-all}
 .notice strong{color:var(--ink); font-weight:600}
-.after{display:grid; grid-template-columns:1fr; gap:22px}
-.after .move{font-size:17px; font-weight:600; line-height:1.55; margin:2px 0 0; white-space:pre-line; word-break:keep-all}
-.after .pending{color:var(--muted); font-weight:500}
-@media (min-width:760px){ .after{grid-template-columns:1fr 1fr; gap:36px} }
+.sub-card .pending{color:var(--muted); font-weight:500; font-size:16px}
 @media (min-width:760px){
   .info{grid-template-columns:repeat(3, 1fr); gap:18px}
   .info .w2{grid-column:span 2}
@@ -111,6 +139,13 @@ section{padding:60px 0 56px}
 .finder select:invalid{color:var(--muted)}
 .finder-result{min-height:1.6em; margin:12px 0 22px; font-size:15px; color:var(--accent-deep); font-weight:600}
 .tables{display:grid; gap:22px}
+.phase{display:grid; gap:22px}
+.phase-seg{display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--panel); border:1px solid var(--card-line); border-radius:18px; padding:5px; margin:0 0 20px; max-width:640px}
+.phase-btn{border:0; background:transparent; color:var(--sub); border-radius:14px; padding:10px 12px; cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:2px; font:inherit}
+.phase-btn .pl{font-size:16px; font-weight:800; color:var(--ink)}
+.phase-btn .pt{font-size:13px; line-height:1.35; word-break:keep-all}
+.phase-btn[aria-pressed="true"]{background:var(--surface); box-shadow:0 2px 10px rgba(31,32,36,.08); outline:2px solid var(--tint-line)}
+.phase-btn[aria-pressed="true"] .pl{color:var(--accent-deep)}
 .tblcard{background:var(--panel); border-radius:28px; box-shadow:var(--shadow-panel); padding:22px 16px 20px}
 @media (min-width:760px){ .tblcard{padding:28px 28px 26px} }
 .tblhead{display:flex; align-items:baseline; gap:12px; margin:0 4px 16px}
@@ -125,12 +160,13 @@ section{padding:60px 0 56px}
 .seat .nm{font-weight:700; font-size:15px; line-height:1.3}
 .seat .st{font-size:12px; color:var(--warm); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .seat .no{font-size:11px; color:var(--muted)}
+.seat .rl{font-size:11.5px; color:var(--muted); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .seat:hover{border-color:var(--accent-ink)}
 .seat.static{cursor:default}
 .seat.static:hover{border-color:var(--card-line)}
 .seat.staff,.seat.empty{border-style:dashed; background:transparent; cursor:default; box-shadow:none; color:var(--muted)}
 .seat.found{background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(-2px)}
-.seat.found .st,.seat.found .no{color:rgba(255,255,255,.85)}
+.seat.found .st,.seat.found .no,.seat.found .rl{color:rgba(255,255,255,.85)}
 @media (min-width:960px){
   .tbl{grid-template-columns:repeat(7, minmax(0,1fr)); grid-template-rows:auto 40px auto; gap:10px}
   .board{grid-column:1 / -1; grid-row:2; writing-mode:horizontal-tb; letter-spacing:.4em}
@@ -301,66 +337,84 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 <header class="hero">
   <div class="halo" aria-hidden="true"></div>
   <div class="wrap">
-    <p class="date">Dec 23, 2026 (Wed) 7 PM</p>
     <h1><span class="ln">크래프톤 리더십</span><span class="x" aria-label="와">×</span><span class="ln">국내 스튜디오 리더십 디너</span></h1>
-    <p class="en">KRAFTON Leadership & Korea Studio Leadership Dinner</p>
-    <p class="lede">11월 리더십 워크숍에서 나눈 이야기를 이어 가는 저녁입니다. 조용한 공간에서 <strong>AI 기반 소규모 개발 방향</strong>과 스튜디오 현장의 생각을 편하게 나눠요.</p>
   </div>
 </header>
 
 <nav class="tabs" aria-label="페이지 구역">
   <div class="wrap">
     <a href="#overview">행사 개요</a>
-    <a href="#seats">좌석 배치</a>
+    <a href="#seats">메인 디너 좌석배치</a>
     <a href="#people">참석자 소개</a>
   </div>
 </nav>
 
 <main class="wrap">
 
-  <section id="overview" aria-labelledby="h-overview">
+  <section id="overview" class="band" aria-labelledby="h-overview">
     <div class="sec-head">
       <h2 id="h-overview">행사 개요</h2>
       <p class="en">Overview</p>
-      <p class="sub">별도 발표 자료 없이, 식사와 함께 자유롭게 대화하는 자리예요.</p>
     </div>
-    <div class="info">
+
+    <div class="ov-row two">
       <div class="card tinted">
         <p class="label">일시</p>
-        <p class="big">12월 23일(수)<br>오후 7시</p>
+        <p class="big">12월 23일(수) 오후 7시</p>
         <p class="small">식사는 오후 8시 40분까지 예정이에요.</p>
       </div>
       <div class="card">
-        <p class="label">장소</p>
-        <p class="big">싱카이 역삼점</p>
-        <p class="small">서울 강남구 논현로 508, GS타워 지하 1층</p>
-        <div class="maplinks">
-          <a href="https://map.naver.com/p/search/%EC%8B%B1%EC%B9%B4%EC%9D%B4%20%EC%97%AD%EC%82%BC%EC%A0%90" target="_blank" rel="noopener">네이버 지도</a>
-          <a href="https://map.kakao.com/?q=%EC%8B%B1%EC%B9%B4%EC%9D%B4%20%EC%97%AD%EC%82%BC%EC%A0%90" target="_blank" rel="noopener">카카오맵</a>
+        <p class="label">나눌 이야기</p>
+        <p class="big mid">경영진이 생각하는 AI 기반 소규모 개발 방향과 AI 활용 확대에 대한 기대</p>
+        <p class="small">별도 발표 자료 없이 식사와 함께 자유롭게 나눠요.</p>
+      </div>
+    </div>
+
+    <div class="card ov-people">
+      <div class="ov-head"><p class="label">참석자</p><p class="total">총 28명</p></div>
+      <div class="ov-row two tight">
+        <div class="sub-card"><p class="k">크래프톤 리더십</p><p class="v">3명</p></div>
+        <div class="sub-card"><p class="k">국내 스튜디오 13곳 대표 및 개발 리더</p><p class="v">25명</p></div>
+      </div>
+    </div>
+
+    <div class="card group">
+      <div class="group-top">
+        <h3><span class="badge">1차</span>메인 디너</h3>
+        <a class="more" href="#seats">메인 디너 좌석배치 보기 →</a>
+      </div>
+      <div class="ov-row place">
+        <div class="sub-card">
+          <p class="label">장소</p>
+          <p class="big">싱카이 역삼점</p>
+          <p class="small">서울 강남구 논현로 508, GS타워 지하 1층</p>
+          <div class="maplinks">
+            <a href="https://map.naver.com/p/search/%EC%8B%B1%EC%B9%B4%EC%9D%B4%20%EC%97%AD%EC%82%BC%EC%A0%90" target="_blank" rel="noopener">네이버 지도</a>
+            <a href="https://map.kakao.com/?q=%EC%8B%B1%EC%B9%B4%EC%9D%B4%20%EC%97%AD%EC%82%BC%EC%A0%90" target="_blank" rel="noopener">카카오맵</a>
+          </div>
+        </div>
+        <div class="sub-card">
+          <p class="label">주차</p>
+          <p class="big">GS타워 주차장</p>
+          <p class="small">건물 주차장을 이용하실 수 있어요.</p>
         </div>
       </div>
-      <div class="card">
-        <p class="label">주차</p>
-        <p class="big">GS타워 주차장</p>
-        <p class="small">건물 주차장을 이용하실 수 있어요.</p>
-      </div>
-      <div class="card w3">
+      <div class="sub-card">
         <p class="label">메뉴</p>
         <p class="big">불도장 코스</p>
-        <p class="small">특품 냉채, 불도장, 흑후추 관자볶음, 깐풍육, 식사(볶음밥 또는 면), 디저트 순서로 나와요.</p>
+        <ol class="course">
+          <li>특품 냉채</li><li>불도장</li><li>흑후추 소고기</li><li>깐풍육</li><li>식사 (볶음밥 또는 면)</li><li>디저트</li>
+        </ol>
       </div>
-      <div class="card w2">
-        <p class="label">나눌 이야기</p>
-        <p class="big">경영진이 생각하는 AI 기반 소규모 개발 방향과 AI 활용 확대에 대한 기대</p>
+    </div>
+
+    <div class="card group" id="after">
+      <div class="group-top">
+        <h3><span class="badge">2차</span><span id="afterTitle">2차 장소</span></h3>
       </div>
-      <div class="card">
-        <p class="label">참석</p>
-        <p class="big">27명</p>
-        <p class="small">크래프톤 리더십과 국내 스튜디오 13곳의 대표 및 개발 리더</p>
-      </div>
-      <div class="card w3 after" id="after">
-        <div>
-          <p class="label">2차 장소</p>
+      <div class="ov-row three">
+        <div class="sub-card">
+          <p class="label">주소</p>
           <p class="big" id="afterPlace"></p>
           <p class="small" id="afterAddr"></p>
           <div class="maplinks" id="afterMap" hidden>
@@ -368,33 +422,37 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
             <a id="afterKakao" target="_blank" rel="noopener">카카오맵</a>
           </div>
         </div>
-        <div>
-          <p class="label">2차 이동 방법</p>
-          <p class="move" id="afterMove"></p>
-          <p class="small" id="afterNote"></p>
+        <div class="sub-card">
+          <p class="label">이동 방법</p>
+          <p class="big" id="afterMove"></p>
+          <p class="small" id="afterMoveNote"></p>
+        </div>
+        <div class="sub-card" id="afterNotesCard">
+          <p class="label">기타 안내</p>
+          <ul class="notes" id="afterNotes"></ul>
         </div>
       </div>
     </div>
-    <div class="notice">문의 사항은 <strong>송지아 님</strong>께 연락 주세요.</div>
   </section>
 
-  <section id="seats" class="band" aria-labelledby="h-seats">
+  <section id="seats" aria-labelledby="h-seats">
     <div class="sec-head">
-      <h2 id="h-seats">좌석 배치<span class="draft" id="draftTag">임시 배치</span></h2>
+      <h2 id="h-seats">메인 디너 좌석배치<span class="draft" id="draftTag">임시 배치</span></h2>
       <p class="en">Seating</p>
-      <p class="sub">메인 코스(오후 7~8시) 동안의 좌석이에요. 후식이 나올 때 한 차례 테이블을 바꿔 앉으며 자유롭게 이야기 나눠요. 이름을 누르면 프로필을 볼 수 있어요.</p>
+      <p class="sub">메인 디너는 1부와 2부로 나눠 앉아요. 후식이 나오는 2부에는 테이블을 바꿔 앉으며 더 많은 분과 이야기 나눠요. 이름을 누르면 프로필을 볼 수 있어요.</p>
     </div>
     <div class="finder">
       <select id="finder" required aria-label="이름으로 내 자리 찾기"><option value="" disabled selected>이름으로 내 자리 찾기</option></select>
     </div>
     <p class="finder-result" id="finderResult" aria-live="polite"></p>
+    <div class="phase-seg" id="phaseSeg" role="group" aria-label="1부, 2부 배치 선택" hidden></div>
     <div class="tables" id="tables"></div>
     <div class="legend">
       <span><i class="f"></i>찾은 자리</span>
     </div>
   </section>
 
-  <section id="people" aria-labelledby="h-people">
+  <section id="people" class="band" aria-labelledby="h-people">
     <div class="sec-head">
       <h2 id="h-people">참석자 소개</h2>
       <p class="en">Who’s at the table</p>
@@ -459,7 +517,7 @@ const CONFIG = {
 
 /* ========================================================= */
 const $ = (s, el = document) => el.querySelector(s);
-let STUDIOS = [], TABLES = [], AFTER = {}, SEATS_FINAL = false;
+let STUDIOS = [], PHASES = [], AFTER = {}, SEATS_FINAL = false, PHASE = 0;
 const PEOPLE = {}, STUDIO_OF = {}, SEAT_OF = {}, TASTE = {};
 const LISTED = p => p.listed !== false;
 
@@ -469,7 +527,8 @@ function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
 function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 const filled = v => Array.isArray(v) ? v.some(x => String(x).trim()) : (typeof v === "string" && v.trim() !== "");
 const list = v => Array.isArray(v) ? v.filter(x => String(x).trim()) : (filled(v) ? String(v).split("\n").filter(x => x.trim()) : []);
-const seatText = id => SEAT_OF[id] ? `${SEAT_OF[id].table} 테이블 ${SEAT_OF[id].no}번` : "";
+const seatOf = (id, pi) => SEAT_OF[id] && SEAT_OF[id][pi];
+const seatText = (id, pi) => { const s = seatOf(id, pi); return s ? `${s.table} 테이블 ${s.no}번` : ""; };
 
 let TOKEN = store("dinner-token", null);
 let ME = null;                 // { id, name } — 로그인한 사람
@@ -477,11 +536,15 @@ let hearts = {};               // id -> 하트 수
 let mine = new Set();          // 내가 하트를 누른 id
 
 function initData(d) {
-  STUDIOS = d.studios || []; TABLES = d.tables || []; AFTER = d.after || {}; SEATS_FINAL = !!d.seatsFinal;
+  STUDIOS = d.studios || []; AFTER = d.after || {}; SEATS_FINAL = !!d.seatsFinal;
+  PHASES = Array.isArray(d.phases) && d.phases.length ? d.phases : [{ label: "", tables: d.tables || [] }];
   STUDIOS.forEach(g => { STUDIO_OF[g.name] = g; g.people.forEach(p => { p.studio = g.name; p.survey = p.survey || {}; PEOPLE[p.id] = p; }); });
-  TABLES.forEach(t => [t.side1, t.side2].forEach((side, si) => (side || []).forEach((id, i) => {
-    if (id && PEOPLE[id]) SEAT_OF[id] = { table: t.key, no: si * 7 + i + 1 };
-  })));
+  PHASES.forEach((ph, pi) => (ph.tables || []).forEach(t => [t.side1, t.side2].forEach((side, si) => (side || []).forEach((id, i) => {
+    if (id && PEOPLE[id]) { SEAT_OF[id] = SEAT_OF[id] || {}; SEAT_OF[id][pi] = { table: t.key, no: si * 7 + i + 1 }; }
+  }))));
+  // 행사 당일 2부 시작 시각이 지나면 2부 배치를 먼저 보여 줘요
+  const now = Date.now();
+  PHASES.forEach((ph, pi) => { const t = Date.parse(ph.startsAt || ""); if (!isNaN(t) && now >= t && now < t + 6 * 3600000) PHASE = pi; });
   Object.values(PEOPLE).forEach(p => TASTE[p.id] = tasteOf(p));
 }
 
@@ -519,6 +582,7 @@ function commonWith(id) {
 /* ---------- 2차 안내 ---------- */
 function renderAfter() {
   const placeOk = filled(AFTER.place), moveOk = filled(AFTER.move);
+  $("#afterTitle").textContent = placeOk ? `2차 장소 · ${AFTER.place}` : "2차 장소";
   const place = $("#afterPlace");
   place.textContent = placeOk ? AFTER.place : "장소가 확정되면 안내할게요.";
   place.classList.toggle("pending", !placeOk);
@@ -530,56 +594,82 @@ function renderAfter() {
     $("#afterMap").hidden = false;
   }
   const move = $("#afterMove");
-  move.textContent = moveOk ? AFTER.move : "장소와 함께 이동 방법을 안내할게요.";
+  move.textContent = moveOk ? AFTER.move : "장소와 함께 안내할게요.";
   move.classList.toggle("pending", !moveOk);
-  $("#afterNote").textContent = filled(AFTER.note) ? AFTER.note : "";
+  $("#afterMoveNote").textContent = filled(AFTER.moveNote) ? AFTER.moveNote : "";
+  const notes = list(AFTER.notes), ul = $("#afterNotes");
+  ul.textContent = "";
+  notes.forEach(t => ul.append(el("li", null, t)));
+  $("#afterNotesCard").hidden = !notes.length;
 }
 
 /* ---------- 좌석 ---------- */
 function renderTables() {
   if (SEATS_FINAL) $("#draftTag").hidden = true;
-  const box = $("#tables");
-  TABLES.forEach(t => {
-    const wrap = el("div", "tblcard");
-    const head = el("div", "tblhead");
-    head.append(el("h3", null, t.key + " 테이블"));
-    const grid = el("div", "tbl");
-    grid.setAttribute("role", "group");
-    grid.setAttribute("aria-label", t.key + " 테이블 좌석");
-    const board = el("div", "board", "TABLE " + t.key);
-    board.setAttribute("aria-hidden", "true");
-    grid.append(board);
-    [t.side1, t.side2].forEach((side, si) => side.forEach((id, i) => {
-      const no = si * 7 + i + 1;
-      const p = id && PEOPLE[id];
-      const clickable = p && LISTED(p);
-      const b = el(clickable ? "button" : "div", "seat s" + (si + 1) + (p && !clickable ? " static" : ""));
-      b.style.setProperty("--i", i + 1);
-      if (p) {
-        b.dataset.id = id;
-        b.append(el("span", "nm", p.name), el("span", "st", p.studio));
-        if (clickable) {
-          b.type = "button";
-          b.setAttribute("aria-label", `${t.key} 테이블 ${no}번, ${p.name} 님, ${p.studio}`);
-          b.addEventListener("click", () => openSheet(id));
+  const box = $("#tables"), seg = $("#phaseSeg");
+  seg.hidden = PHASES.length < 2;
+  PHASES.forEach((ph, pi) => {
+    if (PHASES.length > 1) {
+      const btn = el("button", "phase-btn");
+      btn.type = "button";
+      btn.dataset.phase = pi;
+      btn.append(el("span", "pl", ph.label), el("span", "pt", [ph.time, ph.desc].filter(Boolean).join(" · ")));
+      btn.addEventListener("click", () => showPhase(pi));
+      seg.append(btn);
+    }
+    const phaseBox = el("div", "phase");
+    phaseBox.dataset.phase = pi;
+    (ph.tables || []).forEach(t => {
+      const wrap = el("div", "tblcard");
+      const head = el("div", "tblhead");
+      head.append(el("h3", null, t.key + " 테이블"));
+      const grid = el("div", "tbl");
+      grid.setAttribute("role", "group");
+      grid.setAttribute("aria-label", `${ph.label ? ph.label + " " : ""}${t.key} 테이블 좌석`);
+      const board = el("div", "board", "TABLE " + t.key);
+      board.setAttribute("aria-hidden", "true");
+      grid.append(board);
+      [t.side1, t.side2].forEach((side, si) => (side || []).forEach((id, i) => {
+        const no = si * 7 + i + 1;
+        const p = id && PEOPLE[id];
+        const clickable = p && LISTED(p);
+        const b = el(clickable ? "button" : "div", "seat s" + (si + 1) + (p && !clickable ? " static" : ""));
+        b.style.setProperty("--i", i + 1);
+        if (p) {
+          b.dataset.id = id;
+          b.append(el("span", "nm", p.name), el("span", "st", p.studio), el("span", "rl", p.short || p.role));
+          if (clickable) {
+            b.type = "button";
+            b.setAttribute("aria-label", `${t.key} 테이블 ${no}번, ${p.name} 님, ${p.studio}`);
+            b.addEventListener("click", () => openSheet(id));
+          }
+        } else if (typeof id === "string" && id.startsWith("#")) {
+          b.classList.add("staff");
+          b.append(el("span", "nm", id.slice(1)), el("span", "no", `${t.key}-${no}`));
+        } else {
+          b.classList.add("empty");
+          b.append(el("span", "no", `${t.key}-${no} 빈자리`));
         }
-      } else if (typeof id === "string" && id.startsWith("#")) {
-        b.classList.add("staff");
-        b.append(el("span", "nm", id.slice(1)), el("span", "no", `${t.key}-${no}`));
-      } else {
-        b.classList.add("empty");
-        b.append(el("span", "no", `${t.key}-${no} 빈자리`));
-      }
-      grid.append(b);
-    }));
-    wrap.append(head, grid);
-    box.append(wrap);
+        grid.append(b);
+      }));
+      wrap.append(head, grid);
+      phaseBox.append(wrap);
+    });
+    box.append(phaseBox);
   });
+  showPhase(PHASE, true);
+}
+function showPhase(pi, quiet) {
+  PHASE = pi;
+  document.querySelectorAll(".phase").forEach(b => { b.hidden = Number(b.dataset.phase) !== pi; });
+  document.querySelectorAll(".phase-btn").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.phase) === pi ? "true" : "false"));
+  const id = $("#finder").value;
+  if (!quiet && id) findSeat(id, true);
 }
 
 function buildFinder() {
   const sel = $("#finder");
-  Object.values(PEOPLE).filter(p => SEAT_OF[p.id])
+  Object.values(PEOPLE).filter(p => SEAT_OF[p.id] && Object.keys(SEAT_OF[p.id]).length)
     .sort((a, b) => a.name.localeCompare(b.name, "ko"))
     .forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.name} (${p.studio})`; sel.append(o); });
   sel.addEventListener("change", () => findSeat(sel.value));
@@ -590,10 +680,16 @@ function findSeat(id, noScroll) {
   const p = PEOPLE[id];
   if (!p || !SEAT_OF[id]) { out.textContent = ""; return; }
   $("#finder").value = id;
-  const s = document.querySelector(`.seat[data-id="${id}"]`);
-  if (s) s.classList.add("found");
-  out.textContent = ME && ME.id === id ? `내 자리는 ${seatText(id)}이에요.` : `${p.name} 님은 ${seatText(id)} 자리예요.`;
-  if (!noScroll && s && window.matchMedia("(max-width: 759px)").matches) s.scrollIntoView({ block: "center", behavior: "smooth" });
+  document.querySelectorAll(`.seat[data-id="${id}"]`).forEach(s => s.classList.add("found"));
+  const who = ME && ME.id === id ? "내 자리는" : `${p.name} 님은`;
+  if (PHASES.length > 1) {
+    const parts = PHASES.map((ph, pi) => seatText(id, pi) ? `${ph.label} ${seatText(id, pi)}` : "").filter(Boolean);
+    out.textContent = `${who} ${parts.join(", ")}이에요.`;
+  } else {
+    out.textContent = `${who} ${seatText(id, 0)}이에요.`;
+  }
+  const s = document.querySelector(`.phase[data-phase="${PHASE}"] .seat[data-id="${id}"]`);
+  if (!noScroll && s && window.matchMedia("(max-width: 959px)").matches) s.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
 /* ---------- 하트 ---------- */
