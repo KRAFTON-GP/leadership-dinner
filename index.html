@@ -16,6 +16,7 @@
   --kw-bg:#FFF8DF; --kw-line:#ECDFAE; --kw-ink:#70612D;
   --co-bg:#FFF6F3; --co-line:#EAD1CC; --co-ink:#89574E;
   --game-bg:#FFFFFF; --game-line:#E7D8D4; --game-ink:#463C39;
+  --band:#F8F3EF;
   --sans:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   color-scheme:light;
 }
@@ -28,6 +29,7 @@
     --kw-bg:#3A341F; --kw-line:#5A5030; --kw-ink:#E8D79A;
     --co-bg:#3A2622; --co-line:#5A3A34; --co-ink:#E8B3A8;
     --game-bg:#2A272C; --game-line:#3D383F; --game-ink:#E6DEDB;
+    --band:#1F1C21;
     color-scheme:dark;
   }
 }
@@ -69,7 +71,9 @@ button,input,textarea{font:inherit; color:inherit}
 .tabs a{flex:0 0 auto; text-decoration:none; font-size:15px; font-weight:600; color:var(--sub); padding:8px 16px; border-radius:999px; border:1px solid transparent}
 .tabs a[aria-current="true"]{color:var(--accent-deep); background:var(--tint); border-color:var(--tint-line)}
 
-section{padding:64px 0 8px}
+section{padding:60px 0 56px}
+.band{position:relative; background:var(--band); box-shadow:0 0 0 100vmax var(--band); clip-path:inset(0 -100vmax)}
+.band .tblcard{background:var(--surface)}
 .sec-head{margin:0 0 28px}
 .sec-head h2{font-size:clamp(28px, 5vw, 40px); font-weight:800; letter-spacing:-.02em; line-height:1.2; margin:0}
 .sec-head .en{color:var(--warm); font-size:16px; margin:6px 0 0}
@@ -147,9 +151,10 @@ section{padding:64px 0 8px}
 .person .who{font-weight:800; font-size:21px; letter-spacing:-.02em; line-height:1.25}
 .person .who .e{font-weight:600; color:var(--muted); font-size:15px; margin-left:6px; letter-spacing:0}
 .person .role{font-size:14px; color:var(--warm); margin-top:2px; word-break:keep-all}
-.person .intro{margin:0; font-size:15px; color:var(--ink); word-break:keep-all; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.person .intro{margin:0; font-size:14.5px; line-height:1.6; color:var(--ink); word-break:keep-all}
 .person .intro.pending{color:var(--muted); font-size:14px}
-.person .actions{display:flex; gap:8px; align-items:center; margin-top:auto; padding-top:6px; flex-wrap:wrap}
+.person .actions{display:flex; gap:6px; align-items:center; margin-top:auto; padding-top:6px; flex-wrap:wrap}
+.person .actions .btn-soft{margin-left:auto}
 .btn-soft{font-size:14px; font-weight:600; border:1px solid var(--co-line); background:var(--co-bg); color:var(--accent-deep); border-radius:11px; padding:7px 14px; cursor:pointer; text-decoration:none}
 .btn-soft:hover{border-color:var(--accent-ink)}
 .btn-line{font-size:14px; border:1px solid var(--card-line); background:var(--surface); color:var(--sub); border-radius:11px; padding:7px 12px; cursor:pointer; text-decoration:none}
@@ -161,25 +166,6 @@ section{padding:64px 0 8px}
 .heart[aria-pressed="true"] svg{fill:currentColor}
 .heart.pop svg{transform:scale(1.35)}
 
-/* 프로필 댓글 */
-.cmt-panel{background:var(--surface); border-radius:26px; box-shadow:var(--shadow-panel); padding:24px 24px 20px}
-.cmt-head{display:flex; align-items:baseline; gap:8px; margin:0 0 14px}
-.cmt-head h4{font-size:19px; font-weight:800; letter-spacing:-.015em; margin:0}
-.cmt-head span{color:var(--accent-ink); font-weight:700; font-size:16px; font-variant-numeric:tabular-nums}
-.compose{display:grid; gap:8px; margin:0 0 18px}
-.compose input,.compose textarea{width:100%; border:1px solid var(--card-line); border-radius:12px; padding:11px 13px; background:var(--bg)}
-.compose textarea{min-height:80px; resize:vertical}
-.compose .row{display:flex; justify-content:space-between; align-items:center; gap:12px}
-.compose .count{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
-.btn{border:0; background:var(--accent); color:#fff; font-weight:700; padding:10px 20px; border-radius:12px; cursor:pointer}
-.btn:disabled{opacity:.4; cursor:default}
-.msgs{list-style:none; margin:0; padding:0; display:grid; gap:10px}
-.msgs li{background:var(--panel); border-radius:16px; padding:14px 16px}
-.msgs .by{font-size:14px; font-weight:700}
-.msgs .by time{font-weight:500; color:var(--muted); margin-left:8px; font-size:13px}
-.msgs p{margin:4px 0 0; white-space:pre-wrap; word-break:break-word}
-.msgs .sending{opacity:.6}
-.msgs .empty-msg{background:transparent; border:1px dashed var(--card-line); color:var(--muted); font-size:14px}
 .status{font-size:13px; color:var(--muted); margin:12px 0 0}
 .loading{min-height:100vh; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:15px}
 .gate{position:relative; isolation:isolate; overflow:hidden; min-height:100vh; min-height:100dvh; display:flex; align-items:center; padding:calc(40px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px))}
@@ -194,6 +180,7 @@ section{padding:64px 0 8px}
 .gate-form .btn{margin-top:4px; padding:13px 20px; font-size:16px}
 .gate-sent{margin:0 0 4px; color:var(--sub); font-size:14px; word-break:keep-all}
 .gate-hint{margin:-2px 0 0; color:var(--warm); font-size:13px}
+.gate-alt{justify-self:center; margin-top:2px}
 .gate-links{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:2px}
 .link{border:0; background:none; padding:4px 0; color:var(--accent-deep); font-size:14px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
 .gate-msg{min-height:1.5em; margin:14px 4px 0; font-size:14px; color:var(--sub); word-break:keep-all}
@@ -207,10 +194,9 @@ footer{padding:56px 0 calc(48px + env(safe-area-inset-bottom,0px)); color:var(--
 /* 프로필 시트 */
 dialog{border:0; padding:0; background:transparent; color:var(--ink); width:min(1100px, calc(100vw - 48px)); max-width:none; max-height:none; overflow:visible}
 dialog::backdrop{background:rgba(31,32,36,.42)}
-.sheet{background:var(--bg); border-radius:30px; box-shadow:0 30px 80px rgba(31,32,36,.25); display:grid; grid-template-columns:minmax(0,1fr) 320px; grid-template-areas:"main side" "cmt side"; align-items:start; gap:18px 22px; padding:24px;
+.sheet{background:var(--bg); border-radius:30px; box-shadow:0 30px 80px rgba(31,32,36,.25); display:grid; grid-template-columns:minmax(0,1fr) 320px; grid-template-areas:"main side"; align-items:start; gap:18px 22px; padding:24px;
   max-height:calc(100vh - 48px); max-height:calc(100dvh - 48px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
 .sheet-main{grid-area:main; display:flex; flex-direction:column; gap:18px; min-width:0}
-.cmt{grid-area:cmt; min-width:0}
 .close{position:absolute; top:14px; right:30px; z-index:3; border:1px solid var(--card-line); background:var(--surface); color:var(--sub); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(31,32,36,.08)}
 .intro-panel{background:var(--surface); border-radius:26px; box-shadow:var(--shadow-panel); padding:26px 28px}
 .pname{font-size:clamp(30px, 4.6vw, 44px); font-weight:800; letter-spacing:-.025em; line-height:1.15; margin:0; padding-right:70px}
@@ -227,6 +213,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 .org-proj{margin:12px 0 0; font-size:14px; color:var(--sub); white-space:pre-line}
 .org-proj b{display:block; color:var(--warm); font-weight:600; font-size:13px; margin-bottom:2px}
 .quote{font-size:19px; font-weight:700; letter-spacing:-.015em; line-height:1.5; margin:0 0 12px; word-break:keep-all}
+.quote.long{font-size:16px; font-weight:600; line-height:1.65; letter-spacing:-.01em}
 .pmeta{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
 .seat-chip{font-size:14px; font-weight:700; color:var(--accent-deep); background:var(--tint); border:1px solid var(--tint-line); border-radius:11px; padding:6px 12px}
 .facts-panel{background:var(--panel); border-radius:26px; box-shadow:var(--shadow-panel); padding:8px 24px}
@@ -259,7 +246,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 .side .none{color:var(--warm); font-size:14px; padding:12px 0; border-top:1px solid var(--line)}
 @media (max-width:859px){
   dialog{width:100vw; max-width:100vw; margin:auto 0 0}
-  .sheet{grid-template-columns:minmax(0,1fr); grid-template-areas:"main" "side" "cmt"; border-radius:26px 26px 0 0; padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px)); max-height:90vh; max-height:90dvh; gap:14px}
+  .sheet{grid-template-columns:minmax(0,1fr); grid-template-areas:"main" "side"; border-radius:26px 26px 0 0; padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px)); max-height:90vh; max-height:90dvh; gap:14px}
   .side{position:static}
   .intro-panel{padding:22px 20px}
   .facts-panel{padding:4px 20px}
@@ -282,6 +269,13 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
       <input id="gEmail" type="text" autocomplete="name" placeholder="예: 홍길동" required>
       <p class="gate-hint">이름으로 찾을 수 없으면 회사 메일을 입력해도 돼요.</p>
       <button class="btn" id="gEmailBtn" type="submit">인증 코드 받기</button>
+      <button type="button" class="link gate-alt" id="gToPw">비밀번호로 로그인</button>
+    </form>
+    <form id="gPwForm" class="gate-form" novalidate hidden>
+      <label for="gPw">비밀번호</label>
+      <input id="gPw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="안내받은 비밀번호">
+      <button class="btn" id="gPwBtn" type="submit">로그인</button>
+      <button type="button" class="link gate-alt" id="gToName">이름으로 로그인</button>
     </form>
     <form id="gCodeForm" class="gate-form" novalidate hidden>
       <p class="gate-sent" id="gSent"></p>
@@ -330,6 +324,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
       <div class="card tinted">
         <p class="label">일시</p>
         <p class="big">12월 23일(수)<br>오후 7시</p>
+        <p class="small">식사는 오후 8시 40분까지 예정이에요.</p>
       </div>
       <div class="card">
         <p class="label">장소</p>
@@ -344,6 +339,11 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
         <p class="label">주차</p>
         <p class="big">GS타워 주차장</p>
         <p class="small">건물 주차장을 이용하실 수 있어요.</p>
+      </div>
+      <div class="card w3">
+        <p class="label">메뉴</p>
+        <p class="big">불도장 코스</p>
+        <p class="small">특품 냉채, 불도장, 흑후추 관자볶음, 깐풍육, 식사(볶음밥 또는 면), 디저트 순서로 나와요.</p>
       </div>
       <div class="card w2">
         <p class="label">나눌 이야기</p>
@@ -374,11 +374,11 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
     <div class="notice">문의 사항은 <strong>송지아 님</strong>께 연락 주세요.</div>
   </section>
 
-  <section id="seats" aria-labelledby="h-seats">
+  <section id="seats" class="band" aria-labelledby="h-seats">
     <div class="sec-head">
       <h2 id="h-seats">좌석 배치<span class="draft" id="draftTag">임시 배치</span></h2>
       <p class="en">Seating</p>
-      <p class="sub">14명씩 두 테이블이에요. 이름을 누르면 프로필을 볼 수 있어요.</p>
+      <p class="sub">메인 코스(오후 7~8시) 동안의 좌석이에요. 후식이 나올 때 한 차례 테이블을 바꿔 앉으며 자유롭게 이야기 나눠요. 이름을 누르면 프로필을 볼 수 있어요.</p>
     </div>
     <div class="finder">
       <select id="finder" required aria-label="이름으로 내 자리 찾기"><option value="" disabled selected>이름으로 내 자리 찾기</option></select>
@@ -394,7 +394,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
     <div class="sec-head">
       <h2 id="h-people">참석자 소개</h2>
       <p class="en">Who’s at the table</p>
-      <p class="sub">프로필에서 서로의 게임 취향과 공통점을 확인하고, 하트와 댓글로 인사를 건네 주세요.</p>
+      <p class="sub">프로필에서 서로의 게임 취향과 공통점을 확인하고, 반가운 분께 하트를 눌러 주세요.</p>
     </div>
     <div id="groups"></div>
   </section>
@@ -439,20 +439,6 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
       <p class="hint">게임 취향 설문 응답이 겹치는 분들이에요.</p>
       <div id="pCommon"></div>
     </aside>
-    <div class="cmt">
-      <div class="cmt-panel">
-        <div class="cmt-head"><h4>댓글</h4><span id="pCCount"></span></div>
-        <form class="compose" id="compose" novalidate>
-          <textarea id="cMsg" maxlength="300" aria-label="댓글"></textarea>
-          <div class="row">
-            <span class="count"><span id="cCount">0 / 300</span><span class="as" id="cAs"></span></span>
-            <button class="btn" id="cSend" type="submit" disabled>댓글 남기기</button>
-          </div>
-        </form>
-        <ul class="msgs" id="msgs"></ul>
-        <p class="status" id="status" aria-live="polite"></p>
-      </div>
-    </div>
   </div>
 </dialog>
 
@@ -485,8 +471,6 @@ let TOKEN = store("dinner-token", null);
 let ME = null;                 // { id, name } — 로그인한 사람
 let hearts = {};               // id -> 하트 수
 let mine = new Set();          // 내가 하트를 누른 id
-let serverComments = [];
-let pendingComments = [];
 
 function initData(d) {
   STUDIOS = d.studios || []; TABLES = d.tables || []; AFTER = d.after || {}; SEATS_FINAL = !!d.seatsFinal;
@@ -537,7 +521,7 @@ function renderAfter() {
   $("#afterAddr").textContent = filled(AFTER.address) ? AFTER.address : "";
   if (placeOk) {
     const q = encodeURIComponent(filled(AFTER.mapQuery) ? AFTER.mapQuery : AFTER.place);
-    $("#afterNaver").href = "https://map.naver.com/p/search/" + q;
+    $("#afterNaver").href = /^https:\/\/map\.naver\.com\//.test(AFTER.naverUrl || "") ? AFTER.naverUrl : "https://map.naver.com/p/search/" + q;
     $("#afterKakao").href = "https://map.kakao.com/?q=" + q;
     $("#afterMap").hidden = false;
   }
@@ -668,24 +652,12 @@ function renderPeople() {
       top.append(left, heartButton(p.id));
       li.append(top);
       li.append(el("p", "intro" + (filled(p.intro) ? "" : " pending"), filled(p.intro) ? p.intro : "소개 준비 중이에요."));
-      const types = list(p.survey.type);
-      if (types.length) li.append(chipsOf(types, "kw"));
       const actions = el("div", "actions");
+      list(p.survey.type).forEach(t => actions.append(el("span", "kw", t)));
       const more = el("button", "btn-soft", "프로필 보기");
       more.type = "button";
       more.addEventListener("click", () => openSheet(p.id));
       actions.append(more);
-      const cb = el("button", "btn-line");
-      cb.type = "button";
-      cb.dataset.ccount = p.id;
-      cb.addEventListener("click", () => openSheet(p.id, true));
-      actions.append(cb);
-      if (SEAT_OF[p.id]) {
-        const c = el("a", "btn-line", seatText(p.id));
-        c.href = "#seats";
-        c.addEventListener("click", () => setTimeout(() => findSeat(p.id), 0));
-        actions.append(c);
-      }
       li.append(actions);
       ul.append(li);
     });
@@ -714,7 +686,7 @@ function fact(label, lines, sub, extra, cls) {
   return f;
 }
 let currentId = null;
-function openSheet(id, toComments) {
+function openSheet(id) {
   if (!PEOPLE[id] || !LISTED(PEOPLE[id])) return;
   currentId = id;
   const p = PEOPLE[id], g = STUDIO_OF[p.studio], sv = p.survey;
@@ -727,6 +699,7 @@ function openSheet(id, toComments) {
   const intro = $("#pIntro");
   intro.textContent = filled(p.intro) ? p.intro : "소개 준비 중이에요.";
   intro.style.color = filled(p.intro) ? "" : "var(--muted)";
+  intro.classList.toggle("long", filled(p.intro) && p.intro.length > 60);
   const types = $("#pType"); types.textContent = "";
   list(sv.type).forEach(t => types.append(el("span", "kw", t)));
   $("#pSeat").textContent = seatText(id) || "좌석 미정";
@@ -760,90 +733,18 @@ function openSheet(id, toComments) {
     common.append(b);
   });
 
-  cMsg.placeholder = `${p.name} 님께 댓글 남기기`;
-  $("#cAs").textContent = ME && ME.name ? `${ME.name} 님 이름으로 남겨져요` : "";
-  $("#status").textContent = "";
-  renderThread(id);
   if (!sheet.open) {
     if (typeof sheet.showModal === "function") sheet.showModal(); else sheet.setAttribute("open", "");
     document.documentElement.style.overflow = "hidden";
   }
   const sc = $("#sheetScroll");
-  if (toComments) requestAnimationFrame(() => { sc.scrollTop = $(".cmt").offsetTop - 16; });
-  else sc.scrollTop = 0;
+  sc.scrollTop = 0;
 }
 function closeSheet() { if (sheet.close) sheet.close(); else { sheet.removeAttribute("open"); onSheetClosed(); } }
 function onSheetClosed() { document.documentElement.style.overflow = ""; currentId = null; }
 sheet.addEventListener("close", onSheetClosed);
 $("#sheetClose").addEventListener("click", closeSheet);
 sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
-
-/* ---------- 프로필 댓글 ---------- */
-const cMsg = $("#cMsg"), cSend = $("#cSend");
-cMsg.addEventListener("input", () => {
-  $("#cCount").textContent = `${cMsg.value.length} / 300`;
-  cSend.disabled = !cMsg.value.trim();
-});
-$("#compose").addEventListener("submit", e => {
-  e.preventDefault();
-  if (!currentId) return;
-  const msg = cMsg.value.trim().slice(0, 300);
-  if (!msg) return;
-  const to = currentId, pc = { to, name: ME ? ME.name : "", msg, t: new Date().toISOString(), at: Date.now() };
-  pendingComments.unshift(pc);
-  cMsg.value = ""; cMsg.dispatchEvent(new Event("input"));
-  renderComments();
-  $("#status").textContent = "";
-  api("comment", { to, msg })
-    .then(r => {
-      if (!r || !r.ok) throw new Error(r && r.error);
-      pendingComments = pendingComments.filter(x => x !== pc);
-      applyState(r.state);
-      $("#status").textContent = "댓글을 남겼어요.";
-    })
-    .catch(() => {
-      pendingComments = pendingComments.filter(x => x !== pc);
-      renderComments();
-      if (currentId === to && !cMsg.value) { cMsg.value = msg; cMsg.dispatchEvent(new Event("input")); }
-      $("#status").textContent = "댓글을 남기지 못했어요. 네트워크를 확인한 뒤 다시 시도해 주세요.";
-    });
-});
-function fmtTime(iso) {
-  const d = new Date(iso);
-  if (isNaN(d)) return "";
-  return d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
-}
-function prunePending() {
-  const now = Date.now();
-  pendingComments = pendingComments.filter(pc => now - pc.at < 30000);
-}
-function commentsFor(id) {
-  return [...pendingComments.filter(c => c.to === id).map(c => ({ ...c, sending: true })),
-          ...serverComments.filter(c => c.to === id)];
-}
-function renderThread(id) {
-  const ul = $("#msgs"), all = commentsFor(id);
-  $("#pCCount").textContent = all.length ? all.length : "";
-  ul.textContent = "";
-  if (!all.length) { ul.append(el("li", "empty-msg", `아직 댓글이 없어요. ${PEOPLE[id].name} 님께 첫 인사를 남겨 주세요.`)); return; }
-  all.forEach(c => {
-    const li = el("li", c.sending ? "sending" : "");
-    const by = el("div", "by", c.name || "참석자");
-    const time = el("time", null, c.sending ? "보내는 중" : fmtTime(c.t));
-    if (!c.sending) time.dateTime = c.t;
-    by.append(time);
-    li.append(by, el("p", null, c.msg));
-    ul.append(li);
-  });
-}
-function renderComments() {
-  prunePending();
-  document.querySelectorAll("[data-ccount]").forEach(b => {
-    const n = commentsFor(b.dataset.ccount).length;
-    b.textContent = n ? `댓글 ${n}` : "댓글 남기기";
-  });
-  if (currentId && sheet.open) renderThread(currentId);
-}
 
 /* ---------- 서버 통신 ---------- */
 async function api(action, payload = {}) {
@@ -868,9 +769,7 @@ function applyState(st) {
   if (!st) return;
   hearts = st.hearts || {};
   mine = new Set(Array.isArray(st.mine) ? st.mine : []);
-  serverComments = (Array.isArray(st.comments) ? st.comments : []).filter(c => c && c.to && PEOPLE[c.to]);
   paintAllHearts();
-  renderComments();
 }
 
 let loading = false;
@@ -881,7 +780,7 @@ async function refresh() {
     const r = await api("state");
     if (r && r.ok) applyState(r.state);
   } catch (e) {
-    if (e.code !== "auth" && sheet.open) $("#status").textContent = "최신 내용을 불러오지 못했어요. 잠시 후 자동으로 다시 시도해요.";
+    /* 다음 주기에 다시 시도해요 */
   } finally { loading = false; }
 }
 
@@ -894,6 +793,8 @@ const GATE_MSG = {
   cooldown: "방금 코드를 보냈어요. 1분 뒤에 다시 시도해 주세요.",
   rate: "코드 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
   wrong: "코드가 맞지 않아요. 메일에 적힌 6자리를 다시 확인해 주세요.",
+  wrong_pw: "비밀번호가 맞지 않아요. 다시 확인해 주세요.",
+  locked: "비밀번호를 여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 시도하거나 이름으로 로그인해 주세요.",
   expired: "코드가 만료됐어요. 코드를 다시 받아 주세요.",
   too_many: "입력 횟수를 넘었어요. 코드를 다시 받아 주세요.",
   mail_failed: "메일을 보내지 못했어요. 잠시 후 다시 시도하거나 송지아 님께 문의해 주세요.",
@@ -908,7 +809,7 @@ function gateError(code) { gMsg.textContent = GATE_MSG[code] || GATE_MSG.server;
 function gateInfo(text) { gMsg.textContent = text; gMsg.classList.remove("err"); }
 function showGate(msg) {
   $("#loading").hidden = true; app.hidden = true; gate.hidden = false;
-  $("#gEmailForm").hidden = false; $("#gCodeForm").hidden = true;
+  showStep("name");
   if (msg) gateInfo(msg);
   $("#gEmail").value = store("dinner-who", "");
 }
@@ -916,6 +817,23 @@ function signOut(msg) {
   TOKEN = null; drop("dinner-token");
   if (msg) save("dinner-gate-msg", msg);
   location.reload();
+}
+function showStep(step) {
+  $("#gEmailForm").hidden = step !== "name";
+  $("#gCodeForm").hidden = step !== "code";
+  $("#gPwForm").hidden = step !== "pw";
+}
+async function passwordLogin() {
+  const password = $("#gPw").value.trim();
+  if (!password) { gateError("wrong_pw"); return; }
+  const btn = $("#gPwBtn"); btn.disabled = true; gateInfo("확인하는 중이에요…");
+  try {
+    const r = await api("password", { password });
+    if (!r || !r.ok || !r.token) { gateError(r && r.error); return; }
+    save("dinner-token", r.token);
+    location.reload();
+  } catch (e) { gateError(e.code); }
+  finally { btn.disabled = false; }
 }
 async function requestCode() {
   const who = $("#gEmail").value.trim();
@@ -927,7 +845,7 @@ async function requestCode() {
     if (!r || !r.ok) { gateError(r && r.error); return; }
     gateWho = who; save("dinner-who", who);
     $("#gSent").textContent = `${r.masked || "등록된 회사 메일"}로 인증 코드를 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요.`;
-    $("#gEmailForm").hidden = true; $("#gCodeForm").hidden = false; gateInfo("");
+    showStep("code"); gateInfo("");
     $("#gCode").value = ""; $("#gCode").focus();
   } catch (e) { gateError(e.code); }
   finally { btn.disabled = false; }
@@ -946,7 +864,10 @@ async function verifyCode() {
 }
 $("#gEmailForm").addEventListener("submit", e => { e.preventDefault(); requestCode(); });
 $("#gCodeForm").addEventListener("submit", e => { e.preventDefault(); verifyCode(); });
-$("#gBack").addEventListener("click", () => { $("#gEmailForm").hidden = false; $("#gCodeForm").hidden = true; gateInfo(""); $("#gEmail").focus(); });
+$("#gBack").addEventListener("click", () => { showStep("name"); gateInfo(""); $("#gEmail").focus(); });
+$("#gPwForm").addEventListener("submit", e => { e.preventDefault(); passwordLogin(); });
+$("#gToPw").addEventListener("click", () => { showStep("pw"); gateInfo(""); $("#gPw").focus(); });
+$("#gToName").addEventListener("click", () => { showStep("name"); gateInfo(""); $("#gEmail").focus(); });
 $("#gResend").addEventListener("click", () => { $("#gEmail").value = gateWho; requestCode(); });
 $("#logout").addEventListener("click", () => signOut());
 
