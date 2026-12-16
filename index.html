@@ -58,10 +58,13 @@ button,input,textarea{font:inherit; color:inherit}
 .halo{position:absolute; z-index:-1; width:760px; height:760px; right:-300px; top:-380px; border-radius:50%; background:var(--tint); box-shadow:0 0 80px 30px color-mix(in srgb, var(--tint) 30%, transparent)}
 @media (max-width:759px){ .halo{width:360px; height:360px; right:-170px; top:-150px} .halo::after{inset:50px} }
 .halo::after{content:""; position:absolute; inset:90px; border:2px solid var(--tint-ring); border-radius:50%}
+.hero .wrap{text-align:center}
 .hero .date{color:var(--accent-ink); font-weight:700; font-size:17px; letter-spacing:.01em; margin:0 0 14px}
-.hero h1{font-size:clamp(32px, 7.2vw, 64px); font-weight:800; line-height:1.18; letter-spacing:-.025em; margin:0; word-break:keep-all; max-width:15em}
-.hero .en{color:var(--warm); font-size:clamp(15px, 2.4vw, 20px); font-weight:500; margin:14px 0 0}
-.hero .lede{max-width:36em; margin:28px 0 0; font-size:17px; color:var(--sub); word-break:keep-all}
+.hero h1{font-size:clamp(24px, 6.6vw, 60px); font-weight:800; line-height:1.22; letter-spacing:-.025em; margin:0}
+h1 .ln{display:block; white-space:nowrap}
+h1 .x{display:block; color:var(--accent); font-size:max(.62em, 20px); font-weight:700; line-height:1; margin:.18em 0 .2em}
+.hero .en{color:var(--warm); font-size:clamp(14px, 2.4vw, 20px); font-weight:500; margin:14px 0 0}
+.hero .lede{max-width:36em; margin:28px auto 0; font-size:17px; color:var(--sub); word-break:keep-all}
 .hero .lede strong{color:var(--ink); font-weight:600}
 
 /* 탭 */
@@ -113,10 +116,10 @@ section{padding:60px 0 56px}
 .tblhead{display:flex; align-items:baseline; gap:12px; margin:0 4px 16px}
 .tblhead h3{font-size:24px; font-weight:800; letter-spacing:-.02em; margin:0}
 .tblhead span{color:var(--warm); font-size:15px}
-.tbl{display:grid; grid-template-columns:1fr 34px 1fr; grid-template-rows:repeat(7, auto); gap:8px}
+.tbl{display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr); grid-template-rows:repeat(7, auto); gap:8px}
 .board{grid-column:2; grid-row:1 / -1; border-radius:18px; background:var(--tint); border:1px solid var(--tint-line);
   display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; font-weight:800; color:var(--accent-ink); letter-spacing:.3em; font-size:13px}
-.seat{grid-column:1; grid-row:var(--i); text-align:left; border:1px solid var(--card-line); background:var(--surface); border-radius:14px; padding:9px 12px; cursor:pointer; min-height:60px; display:flex; flex-direction:column; justify-content:center; box-shadow:4px 4px 10px rgba(226,222,219,.55); transition:background .15s, border-color .15s, transform .15s}
+.seat{grid-column:1; grid-row:var(--i); min-width:0; text-align:left; border:1px solid var(--card-line); background:var(--surface); border-radius:14px; padding:9px 12px; cursor:pointer; min-height:60px; display:flex; flex-direction:column; justify-content:center; box-shadow:4px 4px 10px rgba(226,222,219,.55); transition:background .15s, border-color .15s, transform .15s}
 @media (prefers-color-scheme: dark){ .seat{box-shadow:none} }
 .seat.s2{grid-column:3}
 .seat .nm{font-weight:700; font-size:15px; line-height:1.3}
@@ -128,8 +131,8 @@ section{padding:60px 0 56px}
 .seat.staff,.seat.empty{border-style:dashed; background:transparent; cursor:default; box-shadow:none; color:var(--muted)}
 .seat.found{background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(-2px)}
 .seat.found .st,.seat.found .no{color:rgba(255,255,255,.85)}
-@media (min-width:760px){
-  .tbl{grid-template-columns:repeat(7, 1fr); grid-template-rows:auto 40px auto; gap:10px}
+@media (min-width:960px){
+  .tbl{grid-template-columns:repeat(7, minmax(0,1fr)); grid-template-rows:auto 40px auto; gap:10px}
   .board{grid-column:1 / -1; grid-row:2; writing-mode:horizontal-tb; letter-spacing:.4em}
   .seat{grid-row:1; grid-column:var(--i)}
   .seat.s2{grid-row:3; grid-column:var(--i)}
@@ -166,13 +169,15 @@ section{padding:60px 0 56px}
 .heart[aria-pressed="true"] svg{fill:currentColor}
 .heart.pop svg{transform:scale(1.35)}
 
+.btn{border:0; background:var(--accent); color:#fff; font-weight:700; padding:11px 22px; border-radius:12px; cursor:pointer}
+.btn:disabled{opacity:.4; cursor:default}
 .status{font-size:13px; color:var(--muted); margin:12px 0 0}
 .loading{min-height:100vh; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:15px}
 .gate{position:relative; isolation:isolate; overflow:hidden; min-height:100vh; min-height:100dvh; display:flex; align-items:center; padding:calc(40px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px))}
 .gate-card{width:100%; max-width:560px; margin:0 auto}
-.gate .date{color:var(--accent-ink); font-weight:700; font-size:16px; margin:0 0 12px}
-.gate h1{font-size:clamp(28px, 6vw, 44px); font-weight:800; line-height:1.2; letter-spacing:-.025em; margin:0; word-break:keep-all}
-.gate-sub{color:var(--sub); margin:16px 0 28px; word-break:keep-all}
+.gate .date{color:var(--accent-ink); font-weight:700; font-size:16px; margin:0 0 12px; text-align:center}
+.gate h1{font-size:clamp(24px, 6.4vw, 44px); font-weight:800; line-height:1.24; letter-spacing:-.025em; margin:0; text-align:center}
+.gate-sub{color:var(--sub); margin:16px auto 28px; word-break:keep-all; text-align:center; max-width:30em}
 .gate-form{display:grid; gap:10px; background:var(--surface); border:1px solid var(--card-line); border-radius:22px; box-shadow:var(--shadow); padding:22px}
 .gate-form label{font-size:14px; font-weight:700}
 .gate-form input{width:100%; border:1px solid var(--card-line); border-radius:12px; padding:13px 14px; background:var(--bg); font-size:17px}
@@ -262,7 +267,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
   <div class="halo" aria-hidden="true"></div>
   <div class="gate-card">
     <p class="date">Dec 23, 2026 (Wed) 7 PM</p>
-    <h1>크래프톤 리더십 × 국내 스튜디오 리더십 디너</h1>
+    <h1><span class="ln">크래프톤 리더십</span><span class="x" aria-label="와">×</span><span class="ln">국내 스튜디오 리더십 디너</span></h1>
     <p class="gate-sub">참석자 정보 보호를 위해 로그인해 주세요. 이름을 입력하면 등록된 회사 메일로 인증 코드를 보내 드려요.</p>
     <form id="gEmailForm" class="gate-form" novalidate>
       <label for="gEmail">이름</label>
@@ -298,7 +303,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
   <div class="halo" aria-hidden="true"></div>
   <div class="wrap">
     <p class="date">Dec 23, 2026 (Wed) 7 PM</p>
-    <h1>크래프톤 리더십 × 국내 스튜디오 리더십 디너</h1>
+    <h1><span class="ln">크래프톤 리더십</span><span class="x" aria-label="와">×</span><span class="ln">국내 스튜디오 리더십 디너</span></h1>
     <p class="en">KRAFTON Leadership & Korea Studio Leadership Dinner</p>
     <p class="lede">11월 리더십 워크숍에서 나눈 이야기를 이어 가는 저녁입니다. 조용한 공간에서 <strong>AI 기반 소규모 개발 방향</strong>과 스튜디오 현장의 생각을 편하게 나눠요.</p>
   </div>
@@ -430,7 +435,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
             <div class="chips" id="pType"></div>
           </div>
         </div>
-        <div class="pmeta"><span class="seat-chip" id="pSeat"></span><span id="pHeart"></span></div>
+        <div class="pmeta"><span id="pHeart"></span></div>
       </div>
       <div class="facts-panel"><div class="facts" id="pFacts"></div></div>
     </div>
@@ -702,7 +707,6 @@ function openSheet(id) {
   intro.classList.toggle("long", filled(p.intro) && p.intro.length > 60);
   const types = $("#pType"); types.textContent = "";
   list(sv.type).forEach(t => types.append(el("span", "kw", t)));
-  $("#pSeat").textContent = seatText(id) || "좌석 미정";
   const hs = $("#pHeart"); hs.textContent = ""; hs.append(heartButton(id));
 
   const facts = $("#pFacts"); facts.textContent = "";
@@ -722,9 +726,7 @@ function openSheet(id) {
     b.type = "button";
     b.append(el("span", "rank", "TOP " + (i + 1)));
     const ln = el("div", "ln", x.p.name);
-    const lo = el("div", "lo", x.p.studio);
-    if (SEAT_OF[x.p.id]) lo.append(el("span", "ls", seatText(x.p.id)));
-    b.append(ln, lo);
+    b.append(ln, el("div", "lo", x.p.studio));
     const chips = el("div", "chips");
     x.shared.slice(0, 5).forEach(([cls, t]) => chips.append(el("span", cls, t)));
     b.append(chips);
