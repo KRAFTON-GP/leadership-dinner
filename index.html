@@ -90,15 +90,22 @@ section{padding:60px 0 56px}
 .sub-card{background:var(--band); border-radius:18px; padding:18px 20px 20px; min-width:0}
 .sub-card .k{margin:0; color:var(--warm); font-size:14px; font-weight:600; word-break:keep-all}
 .sub-card .v{margin:4px 0 0; font-size:22px; font-weight:800; letter-spacing:-.015em}
+.sub-card .d{margin:2px 0 0; color:var(--sub); font-size:14px; word-break:keep-all}
 .sub-card .big{font-size:21px; font-weight:700; letter-spacing:-.015em; line-height:1.35; margin:2px 0 0; word-break:keep-all}
 .sub-card .small{color:var(--warm); font-size:14.5px; margin:6px 0 0; word-break:keep-all}
 .group-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 18px}
 .group-top h3{display:flex; align-items:center; gap:12px; margin:0; font-size:clamp(22px, 4vw, 30px); font-weight:800; letter-spacing:-.02em}
 .badge{display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:var(--bg); font-size:13px; font-weight:800; border-radius:999px; padding:4px 11px; letter-spacing:0}
 .more{font-size:14px; font-weight:700; color:var(--accent-deep); text-underline-offset:3px}
-.course{list-style:none; counter-reset:c; display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0}
-.course li{counter-increment:c; display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--card-line); border-radius:999px; padding:6px 14px 6px 6px; font-size:15px; font-weight:600}
-.course li::before{content:counter(c); display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--bg); font-size:12px; font-weight:800}
+.course{list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px 0; margin:14px 0 0; padding:0}
+.course li{display:inline-flex; align-items:center}
+.course li span{background:var(--surface); border:1px solid var(--card-line); border-radius:999px; padding:6px 14px; font-size:15px; font-weight:600; white-space:nowrap}
+.course li:not(:last-child)::after{content:"→"; color:var(--accent-ink); font-weight:700; margin:0 8px}
+@media (max-width:759px){
+  .course{flex-direction:column; align-items:flex-start; gap:0}
+  .course li{flex-direction:column; align-items:flex-start}
+  .course li:not(:last-child)::after{content:"↓"; margin:3px 0 3px 18px; line-height:1}
+}
 .notes{margin:8px 0 0; padding-left:18px; font-size:15px; line-height:1.6; word-break:keep-all}
 .notes li + li{margin-top:4px}
 .notes li::marker{color:var(--accent-ink)}
@@ -106,6 +113,7 @@ section{padding:60px 0 56px}
   .ov-row.two{grid-template-columns:1fr 1fr}
   .ov-row.place{grid-template-columns:1.7fr 1fr}
   .ov-row.three{grid-template-columns:1.35fr 1fr 1.15fr}
+  .ov-row.three-eq{grid-template-columns:1fr 1fr 1fr}
   #overview .card.group{padding:30px 30px 28px}
 }
 .sec-head{margin:0 0 28px}
@@ -151,16 +159,16 @@ section{padding:60px 0 56px}
 .tblhead{display:flex; align-items:baseline; gap:12px; margin:0 4px 16px}
 .tblhead h3{font-size:24px; font-weight:800; letter-spacing:-.02em; margin:0}
 .tblhead span{color:var(--warm); font-size:15px}
-.tbl{display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr); grid-template-rows:repeat(7, auto); gap:8px}
+.tbl{display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr); grid-template-rows:repeat(var(--n, 7), auto); gap:8px}
 .board{grid-column:2; grid-row:1 / -1; border-radius:18px; background:var(--tint); border:1px solid var(--tint-line);
   display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; font-weight:800; color:var(--accent-ink); letter-spacing:.3em; font-size:13px}
 .seat{grid-column:1; grid-row:var(--i); min-width:0; text-align:left; border:1px solid var(--card-line); background:var(--surface); border-radius:14px; padding:9px 12px; cursor:pointer; min-height:60px; display:flex; flex-direction:column; justify-content:center; box-shadow:4px 4px 10px rgba(226,222,219,.55); transition:background .15s, border-color .15s, transform .15s}
 @media (prefers-color-scheme: dark){ .seat{box-shadow:none} }
 .seat.s2{grid-column:3}
 .seat .nm{font-weight:700; font-size:15px; line-height:1.3}
-.seat .st{font-size:12px; color:var(--warm); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.seat .st{font-size:12px; color:var(--warm); line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
 .seat .no{font-size:11px; color:var(--muted)}
-.seat .rl{font-size:11.5px; color:var(--muted); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.seat .rl{font-size:11.5px; color:var(--muted); line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
 .seat:hover{border-color:var(--accent-ink)}
 .seat.static{cursor:default}
 .seat.static:hover{border-color:var(--card-line)}
@@ -168,8 +176,8 @@ section{padding:60px 0 56px}
 .seat.found{background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(-2px)}
 .seat.found .st,.seat.found .no,.seat.found .rl{color:rgba(255,255,255,.85)}
 @media (min-width:960px){
-  .tbl{grid-template-columns:repeat(7, minmax(0,1fr)); grid-template-rows:auto 40px auto; gap:10px}
-  .board{grid-column:1 / -1; grid-row:2; writing-mode:horizontal-tb; letter-spacing:.4em}
+  .tbl{grid-template-columns:repeat(var(--n, 7), minmax(0,1fr)); grid-template-rows:auto 40px auto; gap:10px}
+  .board{grid-column:1 / -1; grid-row:2; writing-mode:horizontal-tb; letter-spacing:.12em}
   .seat{grid-row:1; grid-column:var(--i)}
   .seat.s2{grid-row:3; grid-column:var(--i)}
 }
@@ -296,18 +304,18 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 </head>
 <body>
 
-<div class="loading" id="loading">불러오는 중이에요…</div>
+<div class="loading" id="loading">불러오는 중입니다…</div>
 
 <div class="gate" id="gate" hidden>
   <div class="halo" aria-hidden="true"></div>
   <div class="gate-card">
-    <p class="date">Dec 23, 2026 (Wed) 7 PM</p>
+    <p class="date">2026년 12월 23일(수) 오후 7시</p>
     <h1><span class="ln">크래프톤 리더십</span><span class="x" aria-label="와">×</span><span class="ln">국내 스튜디오 리더십 디너</span></h1>
-    <p class="gate-sub">참석자 정보 보호를 위해 로그인해 주세요. 이름을 입력하면 등록된 회사 메일로 인증 코드를 보내 드려요.</p>
+    <p class="gate-sub">참석자 정보 보호를 위해 로그인이 필요합니다. 성함을 입력하시면 등록된 회사 메일로 인증 코드를 보내 드립니다.</p>
     <form id="gEmailForm" class="gate-form" novalidate>
-      <label for="gEmail">이름</label>
+      <label for="gEmail">성함</label>
       <input id="gEmail" type="text" autocomplete="name" placeholder="예: 홍길동" required>
-      <p class="gate-hint">이름으로 찾을 수 없으면 회사 메일을 입력해도 돼요.</p>
+      <p class="gate-hint">성함으로 확인되지 않는 경우 회사 메일 주소를 입력해 주십시오.</p>
       <button class="btn" id="gEmailBtn" type="submit">인증 코드 받기</button>
       <button type="button" class="link gate-alt" id="gToPw">비밀번호로 로그인</button>
     </form>
@@ -315,7 +323,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
       <label for="gPw">비밀번호</label>
       <input id="gPw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="안내받은 비밀번호">
       <button class="btn" id="gPwBtn" type="submit">로그인</button>
-      <button type="button" class="link gate-alt" id="gToName">이름으로 로그인</button>
+      <button type="button" class="link gate-alt" id="gToName">성함으로 로그인</button>
     </form>
     <form id="gCodeForm" class="gate-form" novalidate hidden>
       <p class="gate-sent" id="gSent"></p>
@@ -324,11 +332,11 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
       <button class="btn" id="gCodeBtn" type="submit">로그인</button>
       <div class="gate-links">
         <button type="button" class="link" id="gResend">코드 다시 받기</button>
-        <button type="button" class="link" id="gBack">이름 다시 입력</button>
+        <button type="button" class="link" id="gBack">성함 다시 입력</button>
       </div>
     </form>
     <p class="gate-msg" id="gMsg" aria-live="polite"></p>
-    <p class="gate-help">문의 사항은 송지아 님께 연락 주세요.</p>
+    <p class="gate-help">문의 사항은 송지아 님께 연락 주시기 바랍니다.</p>
   </div>
 </div>
 
@@ -344,7 +352,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 <nav class="tabs" aria-label="페이지 구역">
   <div class="wrap">
     <a href="#overview">행사 개요</a>
-    <a href="#seats">메인 디너 좌석배치</a>
+    <a href="#seats">저녁 만찬 좌석배치</a>
     <a href="#people">참석자 소개</a>
   </div>
 </nav>
@@ -354,34 +362,34 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
   <section id="overview" class="band" aria-labelledby="h-overview">
     <div class="sec-head">
       <h2 id="h-overview">행사 개요</h2>
-      <p class="en">Overview</p>
     </div>
 
     <div class="ov-row two">
       <div class="card tinted">
         <p class="label">일시</p>
         <p class="big">12월 23일(수) 오후 7시</p>
-        <p class="small">식사는 오후 8시 40분까지 예정이에요.</p>
+        <p class="small">1차 저녁 만찬은 오후 8시 40분까지, 2차 자유 교류는 저녁 11시까지 진행됩니다.</p>
       </div>
       <div class="card">
         <p class="label">나눌 이야기</p>
         <p class="big mid">경영진이 생각하는 AI 기반 소규모 개발 방향과 AI 활용 확대에 대한 기대</p>
-        <p class="small">별도 발표 자료 없이 식사와 함께 자유롭게 나눠요.</p>
+        <p class="small">별도 발표 자료 없이 식사와 함께 자유롭게 이야기를 나눕니다.</p>
       </div>
     </div>
 
     <div class="card ov-people">
-      <div class="ov-head"><p class="label">참석자</p><p class="total">총 28명</p></div>
-      <div class="ov-row two tight">
-        <div class="sub-card"><p class="k">크래프톤 리더십</p><p class="v">3명</p></div>
-        <div class="sub-card"><p class="k">국내 스튜디오 13곳 대표 및 개발 리더</p><p class="v">25명</p></div>
+      <div class="ov-head"><p class="label">참석자</p><p class="total">총 29명</p></div>
+      <div class="ov-row three-eq tight">
+        <div class="sub-card"><p class="k">크래프톤 경영진</p><p class="v">2명</p></div>
+        <div class="sub-card"><p class="k">크래프톤 인도 본부</p><p class="v">2명</p></div>
+        <div class="sub-card"><p class="k">국내 스튜디오 13곳</p><p class="v">25명</p><p class="d">대표 및 개발 리더</p></div>
       </div>
     </div>
 
     <div class="card group">
       <div class="group-top">
-        <h3><span class="badge">1차</span>메인 디너</h3>
-        <a class="more" href="#seats">메인 디너 좌석배치 보기 →</a>
+        <h3><span class="badge">1차</span>저녁 만찬</h3>
+        <a class="more" href="#seats">저녁 만찬 좌석배치 보기 →</a>
       </div>
       <div class="ov-row place">
         <div class="sub-card">
@@ -396,25 +404,25 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
         <div class="sub-card">
           <p class="label">주차</p>
           <p class="big">GS타워 주차장</p>
-          <p class="small">건물 주차장을 이용하실 수 있어요.</p>
+          <p class="small">건물 주차장을 이용하실 수 있습니다.</p>
         </div>
       </div>
       <div class="sub-card">
         <p class="label">메뉴</p>
         <p class="big">불도장 코스</p>
-        <ol class="course">
-          <li>특품 냉채</li><li>불도장</li><li>흑후추 소고기</li><li>깐풍육</li><li>식사 (볶음밥 또는 면)</li><li>디저트</li>
+        <ol class="course" aria-label="코스 순서">
+          <li><span>특품 냉채</span></li><li><span>불도장</span></li><li><span>흑후추 소고기볶음</span></li><li><span>깐풍육</span></li><li><span>식사 (볶음밥 또는 면)</span></li><li><span>디저트</span></li>
         </ol>
       </div>
     </div>
 
     <div class="card group" id="after">
       <div class="group-top">
-        <h3><span class="badge">2차</span><span id="afterTitle">2차 장소</span></h3>
+        <h3><span class="badge">2차</span>자유 교류</h3>
       </div>
       <div class="ov-row three">
         <div class="sub-card">
-          <p class="label">주소</p>
+          <p class="label">장소</p>
           <p class="big" id="afterPlace"></p>
           <p class="small" id="afterAddr"></p>
           <div class="maplinks" id="afterMap" hidden>
@@ -437,9 +445,8 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 
   <section id="seats" aria-labelledby="h-seats">
     <div class="sec-head">
-      <h2 id="h-seats">메인 디너 좌석배치<span class="draft" id="draftTag">임시 배치</span></h2>
-      <p class="en">Seating</p>
-      <p class="sub">메인 디너는 1부와 2부로 나눠 앉아요. 후식이 나오는 2부에는 테이블을 바꿔 앉으며 더 많은 분과 이야기 나눠요. 이름을 누르면 프로필을 볼 수 있어요.</p>
+      <h2 id="h-seats">저녁 만찬 좌석배치<span class="draft" id="draftTag">임시 배치</span></h2>
+      <p class="sub">저녁 만찬의 좌석은 1부와 2부로 나누어 운영됩니다. 메인 코스가 끝난 뒤(약 오후 8시) 한 차례 자리를 바꿔 앉아 후식과 함께 담소를 나눕니다. 성함을 누르시면 프로필을 보실 수 있습니다.</p>
     </div>
     <div class="finder">
       <select id="finder" required aria-label="이름으로 내 자리 찾기"><option value="" disabled selected>이름으로 내 자리 찾기</option></select>
@@ -455,8 +462,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
   <section id="people" class="band" aria-labelledby="h-people">
     <div class="sec-head">
       <h2 id="h-people">참석자 소개</h2>
-      <p class="en">Who’s at the table</p>
-      <p class="sub">프로필에서 서로의 게임 취향과 공통점을 확인하고, 반가운 분께 하트를 눌러 주세요.</p>
+      <p class="sub">프로필에서 서로의 게임 취향과 공통점을 확인하시고, 반가운 분께 하트로 인사를 전해 주십시오.</p>
     </div>
     <div id="groups"></div>
   </section>
@@ -498,7 +504,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
     </div>
     <aside class="side" aria-labelledby="sideTitle">
       <h4 id="sideTitle">공통점이 많은 참석자</h4>
-      <p class="hint">게임 취향 설문 응답이 겹치는 분들이에요.</p>
+      <p class="hint">게임 취향 설문 응답이 겹치는 분들입니다.</p>
       <div id="pCommon"></div>
     </aside>
   </div>
@@ -540,7 +546,7 @@ function initData(d) {
   PHASES = Array.isArray(d.phases) && d.phases.length ? d.phases : [{ label: "", tables: d.tables || [] }];
   STUDIOS.forEach(g => { STUDIO_OF[g.name] = g; g.people.forEach(p => { p.studio = g.name; p.survey = p.survey || {}; PEOPLE[p.id] = p; }); });
   PHASES.forEach((ph, pi) => (ph.tables || []).forEach(t => [t.side1, t.side2].forEach((side, si) => (side || []).forEach((id, i) => {
-    if (id && PEOPLE[id]) { SEAT_OF[id] = SEAT_OF[id] || {}; SEAT_OF[id][pi] = { table: t.key, no: si * 7 + i + 1 }; }
+    if (id && PEOPLE[id]) { SEAT_OF[id] = SEAT_OF[id] || {}; SEAT_OF[id][pi] = { table: t.key, no: si * (t.side1 || []).length + i + 1 }; }
   }))));
   // 행사 당일 2부 시작 시각이 지나면 2부 배치를 먼저 보여 줘요
   const now = Date.now();
@@ -582,9 +588,8 @@ function commonWith(id) {
 /* ---------- 2차 안내 ---------- */
 function renderAfter() {
   const placeOk = filled(AFTER.place), moveOk = filled(AFTER.move);
-  $("#afterTitle").textContent = placeOk ? `2차 장소 · ${AFTER.place}` : "2차 장소";
   const place = $("#afterPlace");
-  place.textContent = placeOk ? AFTER.place : "장소가 확정되면 안내할게요.";
+  place.textContent = placeOk ? AFTER.place : "장소가 확정되면 안내해 드리겠습니다.";
   place.classList.toggle("pending", !placeOk);
   $("#afterAddr").textContent = filled(AFTER.address) ? AFTER.address : "";
   if (placeOk) {
@@ -594,7 +599,7 @@ function renderAfter() {
     $("#afterMap").hidden = false;
   }
   const move = $("#afterMove");
-  move.textContent = moveOk ? AFTER.move : "장소와 함께 안내할게요.";
+  move.textContent = moveOk ? AFTER.move : "장소와 함께 안내해 드리겠습니다.";
   move.classList.toggle("pending", !moveOk);
   $("#afterMoveNote").textContent = filled(AFTER.moveNote) ? AFTER.moveNote : "";
   const notes = list(AFTER.notes), ul = $("#afterNotes");
@@ -624,20 +629,21 @@ function renderTables() {
       const head = el("div", "tblhead");
       head.append(el("h3", null, t.key + " 테이블"));
       const grid = el("div", "tbl");
+      grid.style.setProperty("--n", Math.max((t.side1 || []).length, (t.side2 || []).length, 1));
       grid.setAttribute("role", "group");
       grid.setAttribute("aria-label", `${ph.label ? ph.label + " " : ""}${t.key} 테이블 좌석`);
-      const board = el("div", "board", "TABLE " + t.key);
+      const board = el("div", "board", t.key + " 테이블");
       board.setAttribute("aria-hidden", "true");
       grid.append(board);
       [t.side1, t.side2].forEach((side, si) => (side || []).forEach((id, i) => {
-        const no = si * 7 + i + 1;
+        const no = si * (t.side1 || []).length + i + 1;
         const p = id && PEOPLE[id];
         const clickable = p && LISTED(p);
         const b = el(clickable ? "button" : "div", "seat s" + (si + 1) + (p && !clickable ? " static" : ""));
         b.style.setProperty("--i", i + 1);
         if (p) {
           b.dataset.id = id;
-          b.append(el("span", "nm", p.name), el("span", "st", p.studio), el("span", "rl", p.short || p.role));
+          b.append(el("span", "nm", p.name), el("span", "st", p.seatOrg || p.studio), el("span", "rl", p.short || p.role));
           if (clickable) {
             b.type = "button";
             b.setAttribute("aria-label", `${t.key} 테이블 ${no}번, ${p.name} 님, ${p.studio}`);
@@ -645,7 +651,7 @@ function renderTables() {
           }
         } else if (typeof id === "string" && id.startsWith("#")) {
           b.classList.add("staff");
-          b.append(el("span", "nm", id.slice(1)), el("span", "no", `${t.key}-${no}`));
+          b.append(el("span", "nm", id.slice(1)));
         } else {
           b.classList.add("empty");
           b.append(el("span", "no", `${t.key}-${no} 빈자리`));
@@ -681,12 +687,12 @@ function findSeat(id, noScroll) {
   if (!p || !SEAT_OF[id]) { out.textContent = ""; return; }
   $("#finder").value = id;
   document.querySelectorAll(`.seat[data-id="${id}"]`).forEach(s => s.classList.add("found"));
-  const who = ME && ME.id === id ? "내 자리는" : `${p.name} 님은`;
+  const who = ME && ME.id === id ? "내 자리는" : `${p.name} 님의 자리는`;
   if (PHASES.length > 1) {
     const parts = PHASES.map((ph, pi) => seatText(id, pi) ? `${ph.label} ${seatText(id, pi)}` : "").filter(Boolean);
-    out.textContent = `${who} ${parts.join(", ")}이에요.`;
+    out.textContent = `${who} ${parts.join(", ")}입니다.`;
   } else {
-    out.textContent = `${who} ${seatText(id, 0)}이에요.`;
+    out.textContent = `${who} ${seatText(id, 0)}입니다.`;
   }
   const s = document.querySelector(`.phase[data-phase="${PHASE}"] .seat[data-id="${id}"]`);
   if (!noScroll && s && window.matchMedia("(max-width: 959px)").matches) s.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -751,7 +757,7 @@ function renderPeople() {
       left.append(who, el("div", "role", p.role));
       top.append(left, heartButton(p.id));
       li.append(top);
-      li.append(el("p", "intro" + (filled(p.intro) ? "" : " pending"), filled(p.intro) ? p.intro : "소개 준비 중이에요."));
+      li.append(el("p", "intro" + (filled(p.intro) ? "" : " pending"), filled(p.intro) ? p.intro : "소개를 준비하고 있습니다."));
       const actions = el("div", "actions");
       list(p.survey.type).forEach(t => actions.append(el("span", "kw", t)));
       const more = el("button", "btn-soft", "프로필 보기");
@@ -797,7 +803,7 @@ function openSheet(id) {
   const proj = $("#pProj"); proj.textContent = "";
   if (filled(p.projects)) { proj.append(el("b", null, "주요 게임 및 프로젝트"), document.createTextNode(p.projects)); }
   const intro = $("#pIntro");
-  intro.textContent = filled(p.intro) ? p.intro : "소개 준비 중이에요.";
+  intro.textContent = filled(p.intro) ? p.intro : "소개를 준비하고 있습니다.";
   intro.style.color = filled(p.intro) ? "" : "var(--muted)";
   intro.classList.toggle("long", filled(p.intro) && p.intro.length > 60);
   const types = $("#pType"); types.textContent = "";
@@ -811,11 +817,11 @@ function openSheet(id) {
   if (filled(sv.element)) facts.append(fact("Q3. 좋아하는 게임 요소", list(sv.element)));
   if (filled(sv.type)) facts.append(fact("Q4. 게이머 유형", list(sv.type)));
   if (filled(sv.character)) facts.append(fact("Q5. 최애, 추구미 캐릭터", [sv.character], sv.characterWhy));
-  if (!facts.childNodes.length) facts.append(el("p", "pending-note", "게임 취향 설문 응답을 준비하고 있어요."));
+  if (!facts.childNodes.length) facts.append(el("p", "pending-note", "게임 취향 설문 응답을 준비하고 있습니다."));
 
   const common = $("#pCommon"); common.textContent = "";
   const top = commonWith(id);
-  if (!top.length) common.append(el("p", "none", "설문 응답이 모이면 공통점이 많은 분을 보여 드려요."));
+  if (!top.length) common.append(el("p", "none", "설문 응답이 모이면 공통점이 많은 분을 보여 드립니다."));
   top.forEach((x, i) => {
     const b = el("button", "leader");
     b.type = "button";
@@ -856,7 +862,7 @@ async function api(action, payload = {}) {
     try { data = await res.json(); } catch (e) { throw Object.assign(new Error("server"), { code: "server" }); }
   }
   if (data && data.error === "auth" && action !== "requestCode" && action !== "verify") {
-    signOut("로그인이 만료됐어요. 다시 로그인해 주세요.");
+    signOut("로그인이 만료되었습니다. 다시 로그인해 주십시오.");
     throw Object.assign(new Error("auth"), { code: "auth" });
   }
   return data;
@@ -883,22 +889,22 @@ async function refresh() {
 
 /* ---------- 로그인 ---------- */
 const GATE_MSG = {
-  empty: "이름을 입력해 주세요.",
-  not_found: "등록된 참석자 이름이 아니에요. 이름을 다시 확인하거나 회사 메일로 입력해 보세요.",
-  ambiguous: "같은 이름이 여러 명 있어요. 회사 메일로 입력해 주세요.",
-  not_allowed: "등록된 참석자 메일이 아니에요. 메일 주소를 확인하거나 송지아 님께 문의해 주세요.",
-  cooldown: "방금 코드를 보냈어요. 1분 뒤에 다시 시도해 주세요.",
-  rate: "코드 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
-  wrong: "코드가 맞지 않아요. 메일에 적힌 6자리를 다시 확인해 주세요.",
-  wrong_pw: "비밀번호가 맞지 않아요. 다시 확인해 주세요.",
-  locked: "비밀번호를 여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 시도하거나 이름으로 로그인해 주세요.",
-  expired: "코드가 만료됐어요. 코드를 다시 받아 주세요.",
-  too_many: "입력 횟수를 넘었어요. 코드를 다시 받아 주세요.",
-  mail_failed: "메일을 보내지 못했어요. 잠시 후 다시 시도하거나 송지아 님께 문의해 주세요.",
-  bad_email: "메일 주소 형식을 확인해 주세요.",
-  no_url: "아직 서버가 연결되지 않았어요. index.html의 SCRIPT_URL을 설정해 주세요.",
-  network: "연결하지 못했어요. 네트워크를 확인한 뒤 다시 시도해 주세요.",
-  server: "서버 응답을 읽지 못했어요. 잠시 후 다시 시도해 주세요."
+  empty: "성함을 입력해 주십시오.",
+  not_found: "등록된 참석자 성함이 아닙니다. 성함을 다시 확인하시거나 회사 메일 주소로 입력해 주십시오.",
+  ambiguous: "같은 성함이 여러 분 등록되어 있습니다. 회사 메일 주소로 입력해 주십시오.",
+  not_allowed: "등록된 참석자 메일이 아닙니다. 메일 주소를 확인하시거나 송지아 님께 문의해 주십시오.",
+  cooldown: "방금 인증 코드를 보내 드렸습니다. 1분 뒤에 다시 시도해 주십시오.",
+  rate: "인증 코드 요청이 많아 잠시 제한되었습니다. 잠시 후 다시 시도해 주십시오.",
+  wrong: "인증 코드가 일치하지 않습니다. 메일에 적힌 6자리를 다시 확인해 주십시오.",
+  wrong_pw: "비밀번호가 일치하지 않습니다. 다시 확인해 주십시오.",
+  locked: "비밀번호 입력 오류가 반복되어 잠시 잠겼습니다. 15분 뒤에 다시 시도하시거나 성함으로 로그인해 주십시오.",
+  expired: "인증 코드가 만료되었습니다. 코드를 다시 받아 주십시오.",
+  too_many: "입력 가능 횟수를 초과했습니다. 코드를 다시 받아 주십시오.",
+  mail_failed: "메일을 보내지 못했습니다. 잠시 후 다시 시도하시거나 송지아 님께 문의해 주십시오.",
+  bad_email: "메일 주소 형식을 확인해 주십시오.",
+  no_url: "아직 서버가 연결되지 않았습니다. index.html의 SCRIPT_URL을 설정해 주십시오.",
+  network: "연결하지 못했습니다. 네트워크를 확인하신 뒤 다시 시도해 주십시오.",
+  server: "서버 응답을 확인하지 못했습니다. 잠시 후 다시 시도해 주십시오."
 };
 const gate = $("#gate"), app = $("#app"), gMsg = $("#gMsg");
 let gateWho = "";
@@ -923,7 +929,7 @@ function showStep(step) {
 async function passwordLogin() {
   const password = $("#gPw").value.trim();
   if (!password) { gateError("wrong_pw"); return; }
-  const btn = $("#gPwBtn"); btn.disabled = true; gateInfo("확인하는 중이에요…");
+  const btn = $("#gPwBtn"); btn.disabled = true; gateInfo("확인하고 있습니다…");
   try {
     const r = await api("password", { password });
     if (!r || !r.ok || !r.token) { gateError(r && r.error); return; }
@@ -936,12 +942,12 @@ async function requestCode() {
   const who = $("#gEmail").value.trim();
   if (!who) { gateError("empty"); return; }
   if (who.includes("@") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(who)) { gateError("bad_email"); return; }
-  const btn = $("#gEmailBtn"); btn.disabled = true; gateInfo("코드를 보내는 중이에요…");
+  const btn = $("#gEmailBtn"); btn.disabled = true; gateInfo("인증 코드를 보내고 있습니다…");
   try {
     const r = await api("requestCode", { who });
     if (!r || !r.ok) { gateError(r && r.error); return; }
     gateWho = who; save("dinner-who", who);
-    $("#gSent").textContent = `${r.masked || "등록된 회사 메일"}로 인증 코드를 보냈어요. 메일이 안 보이면 스팸함도 확인해 주세요.`;
+    $("#gSent").textContent = `${r.masked || "등록된 회사 메일"} 주소로 인증 코드를 보내 드렸습니다. 메일이 보이지 않으면 스팸함도 확인해 주시기 바랍니다.`;
     showStep("code"); gateInfo("");
     $("#gCode").value = ""; $("#gCode").focus();
   } catch (e) { gateError(e.code); }
@@ -950,7 +956,7 @@ async function requestCode() {
 async function verifyCode() {
   const code = $("#gCode").value.replace(/\D/g, "");
   if (code.length !== 6) { gateError("wrong"); return; }
-  const btn = $("#gCodeBtn"); btn.disabled = true; gateInfo("확인하는 중이에요…");
+  const btn = $("#gCodeBtn"); btn.disabled = true; gateInfo("확인하고 있습니다…");
   try {
     const r = await api("verify", { who: gateWho, code });
     if (!r || !r.ok || !r.token) { gateError(r && r.error); return; }
@@ -995,7 +1001,7 @@ async function start() {
   buildFinder();
   renderPeople();
   applyState(r.state);
-  $("#meLine").textContent = ME && ME.name ? `${ME.name} 님으로 로그인했어요.` : "";
+  $("#meLine").textContent = ME && ME.name ? `${ME.name} 님으로 로그인되었습니다.` : "";
   $("#loading").hidden = true; gate.hidden = true; app.hidden = false;
   setupTabs();
   if (ME && ME.id && SEAT_OF[ME.id]) findSeat(ME.id, true);
