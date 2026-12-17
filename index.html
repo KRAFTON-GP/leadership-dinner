@@ -84,9 +84,34 @@ section{padding:60px 0 56px}
 #overview > .card + .card, #overview > .ov-row + .card{margin-top:18px}
 #overview .card.group{margin-top:28px; padding:26px 22px 22px; border-radius:26px}
 #overview .card .big.mid{font-size:19px; line-height:1.45}
-.ov-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px}
+.ov-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px}
 .ov-head .label{margin:0}
 .ov-head .total{margin:0; font-weight:800; font-size:16px}
+.as-btn{border:0; background:none; padding:2px 0; cursor:pointer; font:inherit; font-size:14px; font-weight:700; color:var(--accent-deep); text-decoration:underline; text-underline-offset:3px}
+.as-btn .chev{display:inline-block; transition:transform .2s}
+.as-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.att-total{margin:0 0 12px; font-size:22px; font-weight:800; letter-spacing:-.015em}
+.ov-people.plain .att-total{font-size:26px; margin-bottom:6px}
+.att-break{margin:0; display:flex; flex-wrap:wrap; gap:4px 0; color:var(--sub); font-size:15px; word-break:keep-all}
+.att-break span{display:inline-flex; align-items:baseline; gap:2px}
+.att-break span + span::before{content:""; display:inline-block; width:1px; height:12px; background:var(--card-line); margin:0 14px; align-self:center}
+.att-break b{color:var(--ink); font-weight:800; margin-left:2px}
+.ov-people.plain .att-break{font-size:16px; color:var(--ink); font-weight:400}
+.att-sum-total{margin:0; padding-top:14px; border-top:1px solid var(--line); font-size:16px; font-weight:800; text-align:right}
+.att-list{margin-top:18px; padding-top:18px; border-top:1px solid var(--line); display:grid; gap:18px}
+.att-gname{margin:0 0 8px; font-size:14px; font-weight:800; color:var(--accent-deep)}
+.att-people{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px 16px}
+.att-people li{display:inline-flex; align-items:baseline; gap:6px}
+.att-name{font:inherit; font-size:15px; font-weight:700; color:var(--ink); background:none; border:0; padding:0}
+.att-name.link-like{cursor:pointer; text-decoration:underline; text-decoration-color:var(--card-line); text-underline-offset:4px}
+.att-name.link-like:hover{text-decoration-color:var(--accent-ink)}
+.att-role{font-size:13px; color:var(--warm)}
+.att-studios{margin:0; display:grid; grid-template-columns:1fr; gap:0}
+.att-studios > div{display:grid; grid-template-columns:130px 1fr; gap:10px; padding:9px 0; border-top:1px solid var(--line)}
+.att-studios > div:first-child{border-top:0}
+.att-studios dt{font-size:14px; font-weight:700; color:var(--sub)}
+.att-studios dd{margin:0}
+@media (min-width:960px){ .att-studios{grid-template-columns:1fr 1fr; column-gap:32px} .att-studios > div:nth-child(2){border-top:0} }
 .sub-card{background:var(--band); border-radius:18px; padding:18px 20px 20px; min-width:0}
 .sub-card .k{margin:0; color:var(--warm); font-size:14px; font-weight:600; word-break:keep-all}
 .sub-card .v{margin:4px 0 0; font-size:22px; font-weight:800; letter-spacing:-.015em}
@@ -377,13 +402,13 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
       </div>
     </div>
 
-    <div class="card ov-people">
-      <div class="ov-head"><p class="label">참석자</p><p class="total">총 29명</p></div>
-      <div class="ov-row three-eq tight">
-        <div class="sub-card"><p class="k">크래프톤 경영진</p><p class="v">2명</p></div>
-        <div class="sub-card"><p class="k">크래프톤 인도 본부</p><p class="v">2명</p></div>
-        <div class="sub-card"><p class="k">국내 스튜디오 13곳</p><p class="v">25명</p><p class="d">대표 및 개발 리더</p></div>
+    <div class="card ov-people" id="attCard">
+      <div class="ov-head">
+        <p class="label">참석자</p>
+        <button type="button" class="more as-btn" id="attToggle" aria-expanded="false" aria-controls="attList">참석자 리스트 보기 <span class="chev" aria-hidden="true">▾</span></button>
       </div>
+      <div id="attSum"></div>
+      <div class="att-list" id="attList" hidden></div>
     </div>
 
     <div class="card group">
@@ -446,7 +471,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
   <section id="seats" aria-labelledby="h-seats">
     <div class="sec-head">
       <h2 id="h-seats">저녁 만찬 좌석배치<span class="draft" id="draftTag">임시 배치</span></h2>
-      <p class="sub">저녁 만찬의 좌석은 1부와 2부로 나누어 운영됩니다. 메인 코스가 끝난 뒤(약 오후 8시) 한 차례 자리를 바꿔 앉아 후식과 함께 담소를 나눕니다. 성함을 누르시면 프로필을 보실 수 있습니다.</p>
+      <p class="sub">저녁 만찬 동안의 좌석입니다. 성함을 누르시면 프로필을 보실 수 있습니다.</p>
     </div>
     <div class="finder">
       <select id="finder" required aria-label="이름으로 내 자리 찾기"><option value="" disabled selected>이름으로 내 자리 찾기</option></select>
@@ -518,7 +543,8 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
    ========================================================= */
 const CONFIG = {
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyD-c0Fl_NR45tjpPdGriaL3M9ms9gdeuPASPZPmBnzjs7W1BCRKLVSPwylVrpRUN978A/exec",
-  POLL_MS: 15000           // 화면이 열려 있을 때 새로고침 주기
+  POLL_MS: 15000,          // 화면이 열려 있을 때 새로고침 주기
+  ATTENDEE_STYLE: "plain"  // 행사 개요 참석자 요약: "block"(블럭) 또는 "plain"(블럭 없음)
 };
 
 /* ========================================================= */
@@ -584,6 +610,79 @@ function commonWith(id) {
     return { p, shared, score };
   }).filter(x => x.score > 0).sort((a, b) => b.score - a.score || b.shared.length - a.shared.length).slice(0, 3);
 }
+
+/* ---------- 행사 개요: 참석자 ---------- */
+function attendeeGroups() {
+  const exec = [], india = [], studios = [];
+  STUDIOS.forEach(g => {
+    if (g.category === "exec") exec.push(...g.people);
+    else if (g.category === "india") india.push(...g.people);
+    else if (g.people.length) studios.push(g);
+  });
+  return { exec, india, studios, studioCount: studios.reduce((n, g) => n + g.people.length, 0) };
+}
+function personChip(p) {
+  const name = el(LISTED(p) ? "button" : "span", "att-name" + (LISTED(p) ? " link-like" : ""), p.name);
+  if (LISTED(p)) { name.type = "button"; name.addEventListener("click", () => openSheet(p.id)); }
+  const li = el("li");
+  li.append(name, el("span", "att-role", p.short || p.role));
+  return li;
+}
+function renderAttendees() {
+  const G = attendeeGroups(), total = G.exec.length + G.india.length + G.studioCount;
+  const parts = [
+    { k: "크래프톤 경영진", v: G.exec.length },
+    { k: "크래프톤 인도 본부", v: G.india.length },
+    { k: "국내 스튜디오", v: G.studioCount, d: "대표 및 개발 리더" }
+  ].filter(x => x.v > 0);
+  const sum = $("#attSum"); sum.textContent = "";
+  const card = $("#attCard");
+  card.classList.toggle("plain", CONFIG.ATTENDEE_STYLE === "plain");
+  if (CONFIG.ATTENDEE_STYLE === "plain") {
+    const line = el("p", "att-break");
+    parts.forEach(x => line.append(el("span", null, x.d ? `${x.k} ${x.d} ${x.v}명` : `${x.k} ${x.v}명`)));
+    sum.append(line);
+  } else {
+    const row = el("div", "ov-row three-eq tight");
+    parts.forEach(x => {
+      const c = el("div", "sub-card");
+      c.append(el("p", "k", x.k), el("p", "v", `${x.v}명`));
+      if (x.d) c.append(el("p", "d", x.d));
+      row.append(c);
+    });
+    sum.append(row);
+  }
+  const list = $("#attList"); list.textContent = "";
+  const block = (title, people) => {
+    if (!people.length) return;
+    const g = el("div", "att-group");
+    g.append(el("p", "att-gname", `${title} ${people.length}명`));
+    const ul = el("ul", "att-people");
+    people.forEach(p => ul.append(personChip(p)));
+    g.append(ul); list.append(g);
+  };
+  block("크래프톤 경영진", G.exec);
+  block("크래프톤 인도 본부", G.india);
+  if (G.studios.length) {
+    const g = el("div", "att-group");
+    g.append(el("p", "att-gname", `국내 스튜디오 ${G.studioCount}명`));
+    const dl = el("dl", "att-studios");
+    G.studios.forEach(st => {
+      const row = el("div");
+      const dd = el("dd"); const ul = el("ul", "att-people"); st.people.forEach(p => ul.append(personChip(p))); dd.append(ul);
+      row.append(el("dt", null, st.name), dd);
+      dl.append(row);
+    });
+    g.append(dl); list.append(g);
+  }
+  list.append(el("p", "att-sum-total", `총 ${total}명`));
+}
+$("#attToggle").addEventListener("click", () => {
+  const list = $("#attList"), btn = $("#attToggle"), open = list.hidden;
+  list.hidden = !open;
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  btn.firstChild.textContent = open ? "참석자 리스트 접기 " : "참석자 리스트 보기 ";
+});
 
 /* ---------- 2차 안내 ---------- */
 function renderAfter() {
@@ -1000,6 +1099,7 @@ async function start() {
   renderTables();
   buildFinder();
   renderPeople();
+  renderAttendees();
   applyState(r.state);
   $("#meLine").textContent = ME && ME.name ? `${ME.name} 님으로 로그인되었습니다.` : "";
   $("#loading").hidden = true; gate.hidden = true; app.hidden = false;
