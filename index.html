@@ -177,10 +177,10 @@ section{padding:60px 0 56px}
 .phase-head{display:flex; align-items:baseline; gap:10px; margin:0 4px}
 .phase-head h3{margin:0; font-size:24px; font-weight:800; letter-spacing:-.02em}
 .phase-head span{color:var(--warm); font-size:15px}
-/* 전반부·후반부를 항상 나란히: 좁은 화면에서는 성함만 보여 한 화면에 들어오게 */
-.tables.halves{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start}
-.tables.halves .phase{gap:10px}
-.tables.halves .phase-head{flex-direction:column; gap:0; margin:0 2px}
+/* 전반부 위, 후반부 아래. 각 배치 안에서 A·B 테이블은 나란히 */
+.tables.halves{grid-template-columns:minmax(0,1fr); gap:22px}
+.tables.halves .phase{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start}
+.tables.halves .phase-head{grid-column:1 / -1; flex-direction:row; gap:8px; align-items:baseline; margin:0 2px}
 .tables.halves .phase-head h3{font-size:17px}
 .tables.halves .phase-head span{font-size:12px}
 .tables.halves .tblcard{padding:10px 8px 10px; border-radius:16px; box-shadow:4px 4px 12px rgba(232,225,220,.6)}
@@ -193,8 +193,8 @@ section{padding:60px 0 56px}
 .tables.halves .seat .st,.tables.halves .seat .rl{display:none}
 .tables.halves .seat.staff .nm{font-size:11px; line-height:1.2}
 @media (min-width:760px){
-  .tables.halves{gap:20px; width:min(1600px, calc(100vw - 40px)); position:relative; left:50%; transform:translateX(-50%)}
-  .tables.halves .phase-head{flex-direction:row; gap:10px; align-items:baseline}
+  .tables.halves{gap:28px; width:min(1600px, calc(100vw - 40px)); position:relative; left:50%; transform:translateX(-50%)}
+  .tables.halves .phase{gap:16px}
   .tables.halves .phase-head h3{font-size:22px}
   .tables.halves .phase-head span{font-size:14px}
   .tables.halves .tblcard{padding:14px 12px}
