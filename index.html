@@ -173,7 +173,23 @@ section{padding:60px 0 56px}
 .finder select:invalid{color:var(--muted)}
 .finder-result{min-height:1.6em; margin:12px 0 22px; font-size:15px; color:var(--accent-deep); font-weight:600}
 .tables{display:grid; gap:22px}
-.phase{display:grid; gap:22px}
+.phase{display:grid; gap:18px; align-content:start}
+.phase-head{display:flex; align-items:baseline; gap:10px; margin:0 4px}
+.phase-head h3{margin:0; font-size:24px; font-weight:800; letter-spacing:-.02em}
+.phase-head span{color:var(--warm); font-size:15px}
+.tables.halves{gap:40px}
+@media (min-width:1280px){
+  .tables.halves{grid-template-columns:1fr 1fr; gap:20px; width:min(1600px, calc(100vw - 40px)); position:relative; left:50%; transform:translateX(-50%)}
+  .tables.halves .tblcard{padding:16px 12px 14px; border-radius:20px}
+  .tables.halves .tblhead{margin:0 4px 10px}
+  .tables.halves .tblhead h3{font-size:18px}
+  .tables.halves .tbl{gap:5px; grid-template-rows:auto 26px auto}
+  .tables.halves .seat{padding:7px 6px; min-height:62px; border-radius:10px; box-shadow:2px 2px 6px rgba(226,222,219,.5)}
+  .tables.halves .seat .nm{font-size:14px}
+  .tables.halves .seat .st{font-size:10.5px; overflow-wrap:normal}
+  .tables.halves .seat .rl{font-size:10px; overflow-wrap:normal}
+  .tables.halves .board{font-size:11px}
+}
 .phase-seg{display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--panel); border:1px solid var(--card-line); border-radius:18px; padding:5px; margin:0 0 20px; max-width:640px}
 .phase-btn{border:0; background:transparent; color:var(--sub); border-radius:14px; padding:10px 12px; cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:2px; font:inherit}
 .phase-btn .pl{font-size:16px; font-weight:800; color:var(--ink)}
@@ -475,7 +491,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
   <section id="seats" aria-labelledby="h-seats">
     <div class="sec-head">
       <h2 id="h-seats">저녁 만찬 좌석배치<span class="draft" id="draftTag">임시 배치</span></h2>
-      <p class="sub">저녁 만찬 동안의 좌석입니다. 성함을 누르시면 프로필을 보실 수 있습니다.</p>
+      <p class="sub">저녁 만찬은 전반부(메인 코스)와 후반부(후식 및 담소)로 나누어 자리를 바꿔 앉습니다. 성함을 누르시면 프로필을 보실 수 있습니다.</p>
     </div>
     <div class="finder">
       <select id="finder" required aria-label="이름으로 내 자리 찾기"><option value="" disabled selected>이름으로 내 자리 찾기</option></select>
@@ -753,19 +769,18 @@ function renderAfter() {
 /* ---------- 좌석 ---------- */
 function renderTables() {
   if (SEATS_FINAL) $("#draftTag").hidden = true;
-  const box = $("#tables"), seg = $("#phaseSeg");
-  seg.hidden = PHASES.length < 2;
+  const box = $("#tables");
+  $("#phaseSeg").hidden = true;
+  box.classList.toggle("halves", PHASES.length > 1);
   PHASES.forEach((ph, pi) => {
-    if (PHASES.length > 1) {
-      const btn = el("button", "phase-btn");
-      btn.type = "button";
-      btn.dataset.phase = pi;
-      btn.append(el("span", "pl", ph.label), el("span", "pt", [ph.time, ph.desc].filter(Boolean).join(" · ")));
-      btn.addEventListener("click", () => showPhase(pi));
-      seg.append(btn);
-    }
     const phaseBox = el("div", "phase");
     phaseBox.dataset.phase = pi;
+    if (PHASES.length > 1) {
+      const ph2 = el("div", "phase-head");
+      ph2.append(el("h3", null, `${ph.label} 배치`));
+      if (ph.desc) ph2.append(el("span", null, ph.desc));
+      phaseBox.append(ph2);
+    }
     (ph.tables || []).forEach(t => {
       const wrap = el("div", "tblcard");
       const head = el("div", "tblhead");
@@ -805,14 +820,6 @@ function renderTables() {
     });
     box.append(phaseBox);
   });
-  showPhase(PHASE, true);
-}
-function showPhase(pi, quiet) {
-  PHASE = pi;
-  document.querySelectorAll(".phase").forEach(b => { b.hidden = Number(b.dataset.phase) !== pi; });
-  document.querySelectorAll(".phase-btn").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.phase) === pi ? "true" : "false"));
-  const id = $("#finder").value;
-  if (!quiet && id) findSeat(id, true);
 }
 
 function buildFinder() {
@@ -836,7 +843,7 @@ function findSeat(id, noScroll) {
   } else {
     out.textContent = `${who} ${seatText(id, 0)}입니다.`;
   }
-  const s = document.querySelector(`.phase[data-phase="${PHASE}"] .seat[data-id="${id}"]`);
+  const s = document.querySelector(`.seat[data-id="${id}"]`);
   if (!noScroll && s && window.matchMedia("(max-width: 959px)").matches) s.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
