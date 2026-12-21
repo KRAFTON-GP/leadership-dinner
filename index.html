@@ -137,7 +137,6 @@ section{padding:60px 0 56px}
 @media (min-width:760px){
   .ov-row.two{grid-template-columns:1fr 1fr}
   .ov-row.place{grid-template-columns:1.7fr 1fr}
-  .ov-row.three{grid-template-columns:1.35fr 1fr 1.15fr}
   .ov-row.three-eq{grid-template-columns:1fr 1fr 1fr}
   #overview .card.group{padding:30px 30px 28px}
 }
@@ -158,6 +157,8 @@ section{padding:60px 0 56px}
 [hidden]{display:none!important}
 .notice{margin-top:14px; padding:18px 22px; background:var(--panel); border-radius:18px; font-size:15px; color:var(--sub); word-break:keep-all}
 .notice strong{color:var(--ink); font-weight:600}
+#afterMove .ln{display:block; white-space:nowrap}
+@media (min-width:1100px){ .ov-row.three{grid-template-columns:1.35fr 1fr 1.15fr} }
 .sub-card .pending{color:var(--muted); font-weight:500; font-size:16px}
 @media (min-width:760px){
   .info{grid-template-columns:repeat(3, 1fr); gap:18px}
@@ -736,7 +737,9 @@ function renderAfter() {
     $("#afterMap").hidden = false;
   }
   const move = $("#afterMove");
-  move.textContent = moveOk ? AFTER.move : "장소와 함께 안내해 드리겠습니다.";
+  move.textContent = "";
+  if (moveOk) String(AFTER.move).split("\n").forEach(t => move.append(el("span", "ln", t)));
+  else move.textContent = "장소와 함께 안내해 드리겠습니다.";
   move.classList.toggle("pending", !moveOk);
   $("#afterMoveNote").textContent = filled(AFTER.moveNote) ? AFTER.moveNote : "";
   const notes = list(AFTER.notes), ul = $("#afterNotes");
