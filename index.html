@@ -1,1114 +1,837 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<title>크래프톤 리더십 × 국내 스튜디오 리더십 디너</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>
-:root{
-  --bg:#FFFDFB; --surface:#FFFFFF; --panel:#F6F5F4; --ink:#1F2024; --sub:#5B6069; --muted:#9A9EA6; --warm:#8B807E;
-  --accent:#F9423A; --accent-ink:#CF786E; --accent-deep:#A04A42;
-  --tint:#FCEBE8; --tint-line:#F0D9D2; --tint-ring:#F4DCD7; --card-line:#EFE7E2; --line:rgba(31,32,36,.08);
-  --shadow:9px 9px 22px rgba(232,225,220,.65), -6px -6px 16px rgba(255,255,255,.9);
-  --shadow-panel:12px 12px 24px #E6E3E0, -12px -12px 24px #FFFFFF;
-  --kw-bg:#FFF8DF; --kw-line:#ECDFAE; --kw-ink:#70612D;
-  --co-bg:#FFF6F3; --co-line:#EAD1CC; --co-ink:#89574E;
-  --game-bg:#FFFFFF; --game-line:#E7D8D4; --game-ink:#463C39;
-  --band:#F8F3EF;
-  --sans:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#18161A; --surface:#211F24; --panel:#1C1A1F; --ink:#F1EDEB; --sub:#BDB7B5; --muted:#8E8890; --warm:#A99E9B;
-    --accent:#FF5A52; --accent-ink:#E39A90; --accent-deep:#F0A49A;
-    --tint:#3A2426; --tint-line:#4E3033; --tint-ring:#4A2E31; --card-line:#2F2B30; --line:rgba(255,255,255,.08);
-    --shadow:0 8px 24px rgba(0,0,0,.35); --shadow-panel:0 10px 30px rgba(0,0,0,.4);
-    --kw-bg:#3A341F; --kw-line:#5A5030; --kw-ink:#E8D79A;
-    --co-bg:#3A2622; --co-line:#5A3A34; --co-ink:#E8B3A8;
-    --game-bg:#2A272C; --game-line:#3D383F; --game-ink:#E6DEDB;
-    --band:#1F1C21;
-    color-scheme:dark;
-  }
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth; scroll-padding-top:64px}
-@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important; animation:none!important} }
-body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; overflow-x:hidden}
-a{color:inherit}
-button,input,textarea{font:inherit; color:inherit}
-:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
-.wrap{max-width:1120px; margin:0 auto; padding:0 20px}
-@media (min-width:760px){ .wrap{padding:0 40px} }
+/**
+ * 리더십 디너 사이트 — Apps Script (구글시트에 붙여 넣어 사용)
+ *
+ * 이 스크립트가 하는 일
+ *  1) 이름(또는 회사 메일) 입력 → 등록된 회사 메일로 인증 코드 발송 → 로그인
+ *     또는 PASSWORD_USERS에 등록된 사람은 비밀번호만으로 로그인
+ *  2) 로그인한 사람에게만 참석자 프로필·좌석·2차 안내를 내려줌
+ *  3) 하트와 프로필 댓글 저장
+ *
+ * 시트는 자동으로 만들어져요.
+ *  - hearts           : 시각 | 사용자 | 대상 | 상태(1/0)
+ *  - profile_comments : 시각 | 대상 | 이름 | 내용 | 숨김 | 작성자
+ *    → 부적절한 댓글은 '숨김' 칸에 아무 글자(예: x)나 적으면 사이트에서 사라져요.
+ *
+ * ⚠ 이 스크립트와 시트에는 개인 정보가 들어 있어요. 편집 권한은 운영진에게만 주세요.
+ */
 
-/* 공통 */
-.label{display:flex; align-items:flex-start; gap:9px; margin:0 0 8px; font-size:14px; font-weight:700; color:var(--ink); line-height:1.35}
-.label::before{content:""; flex:0 0 4px; height:15px; margin-top:2px; border-radius:3px; background:var(--accent)}
-.label.mute{color:#7C7F86}
-@media (prefers-color-scheme: dark){ .label.mute{color:var(--muted)} }
-.kw{display:inline-block; border:1px solid var(--kw-line); background:var(--kw-bg); color:var(--kw-ink); border-radius:9px; padding:3px 10px; font-size:14px; font-weight:600; line-height:1.4}
-.co{display:inline-block; border:1px solid var(--co-line); background:var(--co-bg); color:var(--co-ink); border-radius:9px; padding:3px 10px; font-size:14px; font-weight:550; line-height:1.4}
-.gm{display:inline-block; border:1px solid var(--game-line); background:var(--game-bg); color:var(--game-ink); border-radius:9px; padding:3px 10px; font-size:14px; font-weight:550; line-height:1.4}
-.chips{display:flex; flex-wrap:wrap; gap:6px}
-
-/* 히어로 */
-.hero{position:relative; isolation:isolate; overflow:hidden; padding:calc(56px + env(safe-area-inset-top,0px)) 0 48px}
-.halo{position:absolute; z-index:-1; width:560px; height:560px; right:-220px; top:-320px; border-radius:50%; background:var(--tint)}
-@media (max-width:759px){ .halo{width:360px; height:360px; right:-170px; top:-150px} .halo::after{inset:50px} }
-.halo::after{content:""; position:absolute; inset:90px; border:2px solid var(--tint-ring); border-radius:50%}
-.hero .wrap{text-align:center}
-.hero .date{color:var(--accent-ink); font-weight:700; font-size:17px; letter-spacing:.01em; margin:0 0 14px}
-.hero h1{font-size:clamp(24px, 6.6vw, 60px); font-weight:800; line-height:1.22; letter-spacing:-.025em; margin:0}
-h1 .ln{display:block; white-space:nowrap}
-h1 .x{display:block; color:var(--accent); font-size:max(.62em, 20px); font-weight:700; line-height:1; margin:.18em 0 .2em}
-.hero .en{color:var(--warm); font-size:clamp(14px, 2.4vw, 20px); font-weight:500; margin:14px 0 0}
-.hero .lede{max-width:36em; margin:28px auto 0; font-size:17px; color:var(--sub); word-break:keep-all}
-.hero .lede strong{color:var(--ink); font-weight:600}
-
-/* 탭 */
-.tabs{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); padding-top:env(safe-area-inset-top,0px)}
-.tabs .wrap{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-top:10px; padding-bottom:10px}
-.tabs .wrap::-webkit-scrollbar{display:none}
-.tabs a{flex:0 0 auto; text-decoration:none; font-size:15px; font-weight:600; color:var(--sub); padding:8px 16px; border-radius:999px; border:1px solid transparent}
-.tabs a[aria-current="true"]{color:var(--accent-deep); background:var(--tint); border-color:var(--tint-line)}
-
-section{padding:60px 0 56px}
-.band{position:relative; background:var(--band); box-shadow:0 0 0 100vmax var(--band); clip-path:inset(0 -100vmax)}
-.band .tblcard{background:var(--surface)}
-.ov-row{display:grid; grid-template-columns:1fr; gap:14px}
-.ov-row + .ov-row, .ov-row + .sub-card, .card + .card{margin-top:14px}
-.ov-row.tight{gap:10px}
-.ov-row > *{margin-top:0 !important}
-#overview > .card + .card, #overview > .ov-row + .card{margin-top:18px}
-#overview .card.group{margin-top:28px; padding:26px 22px 22px; border-radius:26px}
-#overview .card .big.mid{font-size:19px; line-height:1.45}
-.ov-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px}
-.ov-head .label{margin:0}
-.ov-head .total{margin:0; font-weight:800; font-size:16px}
-.as-btn{border:0; background:none; padding:2px 0; cursor:pointer; font:inherit; font-size:14px; font-weight:700; color:var(--accent-deep); text-decoration:underline; text-underline-offset:3px}
-.as-btn .chev{display:inline-block; transition:transform .2s}
-.as-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.att-total{margin:0 0 12px; font-size:22px; font-weight:800; letter-spacing:-.015em}
-.ov-people.plain .att-total{font-size:26px; margin-bottom:6px}
-.att-break{margin:0; display:flex; flex-wrap:wrap; gap:4px 0; color:var(--sub); font-size:15px; word-break:keep-all}
-.att-break span{display:inline-flex; align-items:baseline; gap:2px}
-.att-break span + span::before{content:""; display:inline-block; width:1px; height:12px; background:var(--card-line); margin:0 14px; align-self:center}
-.att-break b{color:var(--ink); font-weight:800; margin-left:2px}
-.ov-people.plain .att-break{font-size:16px; color:var(--ink); font-weight:400}
-.att-sum-total{margin:0; padding-top:14px; border-top:1px solid var(--line); font-size:16px; font-weight:800; text-align:right}
-.att-list{margin-top:18px; padding-top:18px; border-top:1px solid var(--line); display:grid; gap:18px}
-.att-gname{margin:0 0 8px; font-size:14px; font-weight:800; color:var(--accent-deep)}
-.att-people{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px 16px}
-.att-people li{display:inline-flex; align-items:baseline; gap:6px}
-.att-name{font:inherit; font-size:15px; font-weight:700; color:var(--ink); background:none; border:0; padding:0}
-.att-name.link-like{cursor:pointer; text-decoration:underline; text-decoration-color:var(--card-line); text-underline-offset:4px}
-.att-name.link-like:hover{text-decoration-color:var(--accent-ink)}
-.att-role{font-size:13px; color:var(--warm)}
-.att-studios{margin:0; display:grid; grid-template-columns:1fr; gap:0}
-.att-studios > div{display:grid; grid-template-columns:130px 1fr; gap:10px; padding:9px 0; border-top:1px solid var(--line)}
-.att-studios > div:first-child{border-top:0}
-.att-studios dt{font-size:14px; font-weight:700; color:var(--sub)}
-.att-studios dd{margin:0}
-@media (min-width:960px){ .att-studios{grid-template-columns:1fr 1fr; column-gap:32px} .att-studios > div:nth-child(2){border-top:0} }
-.sub-card{background:var(--band); border-radius:18px; padding:18px 20px 20px; min-width:0}
-.sub-card .k{margin:0; color:var(--warm); font-size:14px; font-weight:600; word-break:keep-all}
-.sub-card .v{margin:4px 0 0; font-size:22px; font-weight:800; letter-spacing:-.015em}
-.sub-card .d{margin:2px 0 0; color:var(--sub); font-size:14px; word-break:keep-all}
-.sub-card .big{font-size:21px; font-weight:700; letter-spacing:-.015em; line-height:1.35; margin:2px 0 0; word-break:keep-all}
-.sub-card .small{color:var(--warm); font-size:14.5px; margin:6px 0 0; word-break:keep-all}
-.group-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 18px}
-.group-top h3{display:flex; align-items:center; gap:12px; margin:0; font-size:clamp(22px, 4vw, 30px); font-weight:800; letter-spacing:-.02em}
-.badge{display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:var(--bg); font-size:13px; font-weight:800; border-radius:999px; padding:4px 11px; letter-spacing:0}
-.more{font-size:14px; font-weight:700; color:var(--accent-deep); text-underline-offset:3px}
-.course{list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px 0; margin:14px 0 0; padding:0}
-.course li{display:inline-flex; align-items:center}
-.course li span{background:var(--surface); border:1px solid var(--card-line); border-radius:999px; padding:6px 14px; font-size:15px; font-weight:600; white-space:nowrap}
-.course li:not(:last-child)::after{content:"→"; color:var(--accent-ink); font-weight:700; margin:0 8px}
-@media (max-width:759px){
-  .course{flex-direction:column; align-items:flex-start; gap:0}
-  .course li{flex-direction:column; align-items:flex-start}
-  .course li:not(:last-child)::after{content:"↓"; margin:3px 0 3px 18px; line-height:1}
-}
-.notes{margin:8px 0 0; padding-left:18px; font-size:15px; line-height:1.6; word-break:keep-all}
-.notes li + li{margin-top:4px}
-.notes li::marker{color:var(--accent-ink)}
-@media (min-width:760px){
-  .ov-row.two{grid-template-columns:1fr 1fr}
-  .ov-row.place{grid-template-columns:1.7fr 1fr}
-  .ov-row.three{grid-template-columns:1.35fr 1fr 1.15fr}
-  .ov-row.three-eq{grid-template-columns:1fr 1fr 1fr}
-  #overview .card.group{padding:30px 30px 28px}
-}
-.sec-head{margin:0 0 28px}
-.sec-head h2{font-size:clamp(28px, 5vw, 40px); font-weight:800; letter-spacing:-.02em; line-height:1.2; margin:0}
-.sec-head .en{color:var(--warm); font-size:16px; margin:6px 0 0}
-.sec-head .sub{color:var(--sub); margin:14px 0 0; word-break:keep-all}
-
-/* 개요 카드 */
-.info{display:grid; grid-template-columns:1fr; gap:14px}
-.card{background:var(--surface); border:1px solid var(--card-line); border-radius:22px; box-shadow:var(--shadow); padding:22px 22px 24px}
-.card.tinted{background:var(--tint); border-color:var(--tint-line)}
-.card .big{font-size:22px; font-weight:700; letter-spacing:-.015em; line-height:1.35; margin:2px 0 0; word-break:keep-all}
-.card .small{color:var(--warm); font-size:15px; margin:6px 0 0; word-break:keep-all}
-.maplinks{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
-.maplinks a{font-size:14px; font-weight:600; text-decoration:none; padding:7px 14px; border:1px solid var(--co-line); background:var(--co-bg); color:var(--co-ink); border-radius:10px}
-.maplinks a:hover{border-color:var(--accent-ink)}
-[hidden]{display:none!important}
-.notice{margin-top:14px; padding:18px 22px; background:var(--panel); border-radius:18px; font-size:15px; color:var(--sub); word-break:keep-all}
-.notice strong{color:var(--ink); font-weight:600}
-.sub-card .pending{color:var(--muted); font-weight:500; font-size:16px}
-@media (min-width:760px){
-  .info{grid-template-columns:repeat(3, 1fr); gap:18px}
-  .info .w2{grid-column:span 2}
-  .info .w3{grid-column:1 / -1}
-}
-
-/* 좌석 */
-.finder{display:flex; gap:8px; max-width:440px}
-.finder select{flex:1; min-width:0; appearance:none; -webkit-appearance:none; padding:13px 44px 13px 16px; border:1px solid var(--card-line); border-radius:14px; background-color:var(--surface); box-shadow:var(--shadow); cursor:pointer; font-size:16px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239A9EA6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 16px center}
-.finder select:invalid{color:var(--muted)}
-.finder-result{min-height:1.6em; margin:12px 0 22px; font-size:15px; color:var(--accent-deep); font-weight:600}
-.tables{display:grid; gap:22px}
-.phase{display:grid; gap:22px}
-.phase-seg{display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--panel); border:1px solid var(--card-line); border-radius:18px; padding:5px; margin:0 0 20px; max-width:640px}
-.phase-btn{border:0; background:transparent; color:var(--sub); border-radius:14px; padding:10px 12px; cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:2px; font:inherit}
-.phase-btn .pl{font-size:16px; font-weight:800; color:var(--ink)}
-.phase-btn .pt{font-size:13px; line-height:1.35; word-break:keep-all}
-.phase-btn[aria-pressed="true"]{background:var(--surface); box-shadow:0 2px 10px rgba(31,32,36,.08); outline:2px solid var(--tint-line)}
-.phase-btn[aria-pressed="true"] .pl{color:var(--accent-deep)}
-.tblcard{background:var(--panel); border-radius:28px; box-shadow:var(--shadow-panel); padding:22px 16px 20px}
-@media (min-width:760px){ .tblcard{padding:28px 28px 26px} }
-.tblhead{display:flex; align-items:baseline; gap:12px; margin:0 4px 16px}
-.tblhead h3{font-size:24px; font-weight:800; letter-spacing:-.02em; margin:0}
-.tblhead span{color:var(--warm); font-size:15px}
-.tbl{display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr); grid-template-rows:repeat(var(--n, 7), auto); gap:8px}
-.board{grid-column:2; grid-row:1 / -1; border-radius:18px; background:var(--tint); border:1px solid var(--tint-line);
-  display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; font-weight:800; color:var(--accent-ink); letter-spacing:.3em; font-size:13px}
-.seat{grid-column:1; grid-row:var(--i); min-width:0; text-align:left; border:1px solid var(--card-line); background:var(--surface); border-radius:14px; padding:9px 12px; cursor:pointer; min-height:60px; display:flex; flex-direction:column; justify-content:center; box-shadow:4px 4px 10px rgba(226,222,219,.55); transition:background .15s, border-color .15s, transform .15s}
-@media (prefers-color-scheme: dark){ .seat{box-shadow:none} }
-.seat.s2{grid-column:3}
-.seat .nm{font-weight:700; font-size:15px; line-height:1.3}
-.seat .st{font-size:12px; color:var(--warm); line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
-.seat .no{font-size:11px; color:var(--muted)}
-.seat .rl{font-size:11.5px; color:var(--muted); line-height:1.3; word-break:keep-all; overflow-wrap:anywhere}
-.seat:hover{border-color:var(--accent-ink)}
-.seat.static{cursor:default}
-.seat.static:hover{border-color:var(--card-line)}
-.seat.staff,.seat.empty{border-style:dashed; background:transparent; cursor:default; box-shadow:none; color:var(--muted)}
-.seat.found{background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(-2px)}
-.seat.found .st,.seat.found .no,.seat.found .rl{color:rgba(255,255,255,.85)}
-@media (min-width:960px){
-  .tbl{grid-template-columns:repeat(var(--n, 7), minmax(0,1fr)); grid-template-rows:auto 40px auto; gap:10px}
-  .board{grid-column:1 / -1; grid-row:2; writing-mode:horizontal-tb; letter-spacing:.12em}
-  .seat{grid-row:1; grid-column:var(--i)}
-  .seat.s2{grid-row:3; grid-column:var(--i)}
-}
-.legend{display:flex; flex-wrap:wrap; gap:18px; margin:20px 4px 0; font-size:13px; color:var(--warm)}
-.legend i{display:inline-block; width:14px; height:14px; border-radius:5px; vertical-align:-2px; margin-right:6px}
-.legend .f{background:var(--accent)}
-.draft{display:inline-block; font-size:13px; font-weight:700; color:var(--accent-deep); background:var(--tint); border:1px solid var(--tint-line); border-radius:999px; padding:2px 10px; margin-left:10px; vertical-align:6px; letter-spacing:0}
-
-/* 참석자 */
-.group{margin:0 0 40px}
-.group-head{margin:0 0 14px}
-.group-head h3{font-size:22px; font-weight:800; letter-spacing:-.02em; margin:0}
-.group-head p{margin:4px 0 0; color:var(--warm); font-size:15px; word-break:keep-all}
-.people{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr; gap:14px}
-@media (min-width:760px){ .people{grid-template-columns:1fr 1fr; gap:18px} }
-.person{background:var(--surface); border:1px solid var(--card-line); border-radius:22px; box-shadow:var(--shadow); padding:20px 20px 16px; display:flex; flex-direction:column; gap:10px}
-.person .top{display:flex; justify-content:space-between; gap:12px; align-items:flex-start}
-.person .who{font-weight:800; font-size:21px; letter-spacing:-.02em; line-height:1.25}
-.person .who .e{font-weight:600; color:var(--muted); font-size:15px; margin-left:6px; letter-spacing:0}
-.person .role{font-size:14px; color:var(--warm); margin-top:2px; word-break:keep-all}
-.person .intro{margin:0; font-size:14.5px; line-height:1.6; color:var(--ink); word-break:keep-all}
-.person .intro.pending{color:var(--muted); font-size:14px}
-.person .actions{display:flex; gap:6px; align-items:center; margin-top:auto; padding-top:6px; flex-wrap:wrap}
-.person .actions .btn-soft{margin-left:auto}
-.btn-soft{font-size:14px; font-weight:600; border:1px solid var(--co-line); background:var(--co-bg); color:var(--accent-deep); border-radius:11px; padding:7px 14px; cursor:pointer; text-decoration:none}
-.btn-soft:hover{border-color:var(--accent-ink)}
-.btn-line{font-size:14px; border:1px solid var(--card-line); background:var(--surface); color:var(--sub); border-radius:11px; padding:7px 12px; cursor:pointer; text-decoration:none}
-.btn-line:hover{border-color:var(--warm)}
-
-.heart{flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--card-line); background:var(--surface); color:var(--sub); border-radius:999px; padding:6px 13px 6px 11px; cursor:pointer; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; transition:border-color .15s, background .15s}
-.heart svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.9; transition:transform .2s}
-.heart[aria-pressed="true"]{color:var(--accent); border-color:var(--tint-line); background:var(--tint)}
-.heart[aria-pressed="true"] svg{fill:currentColor}
-.heart.pop svg{transform:scale(1.35)}
-
-.btn{border:0; background:var(--accent); color:#fff; font-weight:700; padding:11px 22px; border-radius:12px; cursor:pointer}
-.btn:disabled{opacity:.4; cursor:default}
-.status{font-size:13px; color:var(--muted); margin:12px 0 0}
-.loading{min-height:100vh; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:15px}
-.gate{position:relative; isolation:isolate; overflow:hidden; min-height:100vh; min-height:100dvh; display:flex; align-items:center; padding:calc(40px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px))}
-.gate-card{width:100%; max-width:560px; margin:0 auto}
-.gate .date{color:var(--accent-ink); font-weight:700; font-size:16px; margin:0 0 12px; text-align:center}
-.gate h1{font-size:clamp(24px, 6.4vw, 44px); font-weight:800; line-height:1.24; letter-spacing:-.025em; margin:0; text-align:center}
-.gate-sub{color:var(--sub); margin:16px auto 28px; word-break:keep-all; text-align:center; max-width:30em}
-.gate-form{display:grid; gap:10px; background:var(--surface); border:1px solid var(--card-line); border-radius:22px; box-shadow:var(--shadow); padding:22px}
-.gate-form label{font-size:14px; font-weight:700}
-.gate-form input{width:100%; border:1px solid var(--card-line); border-radius:12px; padding:13px 14px; background:var(--bg); font-size:17px}
-#gCode{letter-spacing:.4em; font-variant-numeric:tabular-nums; font-weight:700}
-.gate-form .btn{margin-top:4px; padding:13px 20px; font-size:16px}
-.gate-sent{margin:0 0 4px; color:var(--sub); font-size:14px; word-break:keep-all}
-.gate-hint{margin:-2px 0 0; color:var(--warm); font-size:13px}
-.gate-alt{justify-self:center; margin-top:2px}
-.gate-links{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:2px}
-.link{border:0; background:none; padding:4px 0; color:var(--accent-deep); font-size:14px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
-.gate-msg{min-height:1.5em; margin:14px 4px 0; font-size:14px; color:var(--sub); word-break:keep-all}
-.gate-msg.err{color:var(--accent-deep); font-weight:600}
-.gate-help{margin:20px 4px 0; color:var(--warm); font-size:13px}
-.foot-row{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center}
-.foot-row .me{display:flex; gap:12px; align-items:center}
-.compose .as{margin-left:10px; color:var(--warm)}
-footer{padding:56px 0 calc(48px + env(safe-area-inset-bottom,0px)); color:var(--warm); font-size:13px}
-
-/* 프로필 시트 */
-dialog{border:0; padding:0; background:transparent; color:var(--ink); width:min(1100px, calc(100vw - 48px)); max-width:none; max-height:none; overflow:visible}
-dialog::backdrop{background:rgba(31,32,36,.42)}
-.sheet{background:var(--bg); border-radius:30px; box-shadow:0 30px 80px rgba(31,32,36,.25); display:grid; grid-template-columns:minmax(0,1fr) 320px; grid-template-areas:"main side"; align-items:start; gap:18px 22px; padding:24px;
-  max-height:calc(100vh - 48px); max-height:calc(100dvh - 48px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
-.sheet-main{grid-area:main; display:flex; flex-direction:column; gap:18px; min-width:0}
-.close{position:absolute; top:14px; right:30px; z-index:3; border:1px solid var(--card-line); background:var(--surface); color:var(--sub); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(31,32,36,.08)}
-.intro-panel{background:var(--surface); border-radius:26px; box-shadow:var(--shadow-panel); padding:26px 28px}
-.pname{font-size:clamp(30px, 4.6vw, 44px); font-weight:800; letter-spacing:-.025em; line-height:1.15; margin:0; padding-right:70px}
-.pname .e{color:var(--muted); font-weight:700; margin-left:10px; font-size:.72em; letter-spacing:-.01em}
-.prole{color:var(--warm); font-size:15px; margin:6px 0 0; word-break:keep-all}
-.pgrid{display:grid; grid-template-columns:1fr; gap:0; margin-top:20px}
-.pgrid > div{padding:18px 0}
-.pgrid > div:first-child{padding-top:0}
-.pgrid > div:last-child{padding-bottom:0}
-.pgrid > div + div{border-top:1px solid var(--line)}
-.org-name{font-size:21px; font-weight:800; letter-spacing:-.015em; margin:0}
-.org-about{color:var(--sub); font-size:15px; margin:6px 0 0; word-break:keep-all}
-.org-proj{margin:12px 0 0; font-size:14px; color:var(--sub); white-space:pre-line}
-.org-proj b{display:block; color:var(--warm); font-weight:600; font-size:13px; margin-bottom:2px}
-.quote{font-size:19px; font-weight:700; letter-spacing:-.015em; line-height:1.5; margin:0 0 12px; word-break:keep-all}
-.quote.long{font-size:16px; font-weight:600; line-height:1.65; letter-spacing:-.01em}
-.pmeta{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
-.seat-chip{font-size:14px; font-weight:700; color:var(--accent-deep); background:var(--tint); border:1px solid var(--tint-line); border-radius:11px; padding:6px 12px}
-.facts-panel{background:var(--panel); border-radius:26px; box-shadow:var(--shadow-panel); padding:8px 24px}
-.facts{display:grid; grid-template-columns:1fr}
-.fact{padding:18px 0; border-top:1px solid var(--line); min-width:0}
-.fact:first-child{border-top:0}
-.fact .v{font-size:17px; font-weight:600; line-height:1.45; word-break:keep-all}
-.fact .v div+div{margin-top:3px}
-.fact .s{color:var(--warm); font-size:14px; margin-top:4px; word-break:keep-all}
-.fav{display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap}
-.fav-cap{color:var(--accent-ink); font-family:"Segoe Print","Comic Sans MS","Apple Chancery",cursive; font-size:14px; font-style:italic; transform:rotate(-6deg); white-space:nowrap; margin-bottom:4px}
-.fact.prose .v{font-size:16px; font-weight:500}
-@media (min-width:860px){
-  .facts{grid-template-columns:repeat(3, minmax(0,1fr)); column-gap:0}
-  .fact{padding:20px 18px; border-top:1px solid var(--line); border-left:1px solid var(--line)}
-  .fact:nth-child(3n+1){border-left:0; padding-left:0}
-  .fact:nth-child(-n+3){border-top:0}
-}
-.pending-note{color:var(--muted); font-size:15px; padding:20px 0}
-.side{grid-area:side; position:sticky; top:0; background:var(--tint); border-radius:26px; box-shadow:12px 12px 24px color-mix(in srgb, var(--tint-line) 70%, transparent); padding:24px 22px}
-.side h4{padding-right:64px; font-size:19px; font-weight:800; letter-spacing:-.015em; margin:0 0 6px}
-.side .hint{color:var(--warm); font-size:13px; margin:0 0 8px}
-.leader{display:block; width:100%; background:transparent; border:0; border-top:1px solid var(--line); padding:16px 0; text-align:left; cursor:pointer; color:inherit}
-.leader:hover .ln{color:var(--accent-deep)}
-.leader .ln{font-size:20px; font-weight:800; letter-spacing:-.02em}
-.leader .ln .e{font-size:14px; font-weight:600; color:var(--warm); margin-left:6px; letter-spacing:0}
-.leader .lo{font-size:14px; font-weight:600; color:var(--sub); margin:2px 0 8px}
-.leader .lo .ls{color:var(--accent-ink); margin-left:8px; font-weight:600}
-.leader .rank{float:right; font-size:13px; font-weight:800; color:var(--accent-ink); margin-top:6px}
-.side .none{color:var(--warm); font-size:14px; padding:12px 0; border-top:1px solid var(--line)}
-@media (max-width:859px){
-  dialog{width:100vw; max-width:100vw; margin:auto 0 0}
-  .sheet{grid-template-columns:minmax(0,1fr); grid-template-areas:"main" "side"; border-radius:26px 26px 0 0; padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px)); max-height:90vh; max-height:90dvh; gap:14px}
-  .side{position:static}
-  .intro-panel{padding:22px 20px}
-  .facts-panel{padding:4px 20px}
-  .close{top:12px; right:12px}
-}
-</style>
-</head>
-<body>
-
-<div class="loading" id="loading">불러오는 중입니다…</div>
-
-<div class="gate" id="gate" hidden>
-  <div class="halo" aria-hidden="true"></div>
-  <div class="gate-card">
-    <p class="date">2026년 12월 23일(수) 오후 7시</p>
-    <h1><span class="ln">크래프톤 리더십</span><span class="x" aria-label="와">×</span><span class="ln">국내 스튜디오 리더십 디너</span></h1>
-    <p class="gate-sub">참석자 정보 보호를 위해 로그인이 필요합니다. 성함을 입력하시면 등록된 회사 메일로 인증 코드를 보내 드립니다.</p>
-    <form id="gEmailForm" class="gate-form" novalidate>
-      <label for="gEmail">성함</label>
-      <input id="gEmail" type="text" autocomplete="name" placeholder="예: 홍길동" required>
-      <p class="gate-hint">성함으로 확인되지 않는 경우 회사 메일 주소를 입력해 주십시오.</p>
-      <button class="btn" id="gEmailBtn" type="submit">인증 코드 받기</button>
-      <button type="button" class="link gate-alt" id="gToPw">비밀번호로 로그인</button>
-    </form>
-    <form id="gPwForm" class="gate-form" novalidate hidden>
-      <label for="gPw">비밀번호</label>
-      <input id="gPw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="안내받은 비밀번호">
-      <button class="btn" id="gPwBtn" type="submit">로그인</button>
-      <button type="button" class="link gate-alt" id="gToName">성함으로 로그인</button>
-    </form>
-    <form id="gCodeForm" class="gate-form" novalidate hidden>
-      <p class="gate-sent" id="gSent"></p>
-      <label for="gCode">인증 코드 6자리</label>
-      <input id="gCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-      <button class="btn" id="gCodeBtn" type="submit">로그인</button>
-      <div class="gate-links">
-        <button type="button" class="link" id="gResend">코드 다시 받기</button>
-        <button type="button" class="link" id="gBack">성함 다시 입력</button>
-      </div>
-    </form>
-    <p class="gate-msg" id="gMsg" aria-live="polite"></p>
-    <p class="gate-help">문의 사항은 송지아 님께 연락 주시기 바랍니다.</p>
-  </div>
-</div>
-
-<div id="app" hidden>
-
-<header class="hero">
-  <div class="halo" aria-hidden="true"></div>
-  <div class="wrap">
-    <h1><span class="ln">크래프톤 리더십</span><span class="x" aria-label="와">×</span><span class="ln">국내 스튜디오 리더십 디너</span></h1>
-  </div>
-</header>
-
-<nav class="tabs" aria-label="페이지 구역">
-  <div class="wrap">
-    <a href="#overview">행사 개요</a>
-    <a href="#seats">저녁 만찬 좌석배치</a>
-    <a href="#people">참석자 소개</a>
-  </div>
-</nav>
-
-<main class="wrap">
-
-  <section id="overview" class="band" aria-labelledby="h-overview">
-    <div class="sec-head">
-      <h2 id="h-overview">행사 개요</h2>
-    </div>
-
-    <div class="ov-row two">
-      <div class="card tinted">
-        <p class="label">일시</p>
-        <p class="big">12월 23일(수) 오후 7시</p>
-        <p class="small">1차 저녁 만찬은 오후 8시 40분까지, 2차 자유 교류는 저녁 11시까지 진행됩니다.</p>
-      </div>
-      <div class="card">
-        <p class="label">나눌 이야기</p>
-        <p class="big mid">경영진이 생각하는 AI 기반 소규모 개발 방향과 AI 활용 확대에 대한 기대</p>
-        <p class="small">별도 발표 자료 없이 식사와 함께 자유롭게 이야기를 나눕니다.</p>
-      </div>
-    </div>
-
-    <div class="card ov-people" id="attCard">
-      <div class="ov-head">
-        <p class="label">참석자</p>
-        <button type="button" class="more as-btn" id="attToggle" aria-expanded="false" aria-controls="attList">참석자 리스트 보기 <span class="chev" aria-hidden="true">▾</span></button>
-      </div>
-      <div id="attSum"></div>
-      <div class="att-list" id="attList" hidden></div>
-    </div>
-
-    <div class="card group">
-      <div class="group-top">
-        <h3><span class="badge">1차</span>저녁 만찬</h3>
-        <a class="more" href="#seats">저녁 만찬 좌석배치 보기 →</a>
-      </div>
-      <div class="ov-row place">
-        <div class="sub-card">
-          <p class="label">장소</p>
-          <p class="big">싱카이 역삼점</p>
-          <p class="small">서울 강남구 논현로 508, GS타워 지하 1층</p>
-          <div class="maplinks">
-            <a href="https://map.naver.com/p/search/%EC%8B%B1%EC%B9%B4%EC%9D%B4%20%EC%97%AD%EC%82%BC%EC%A0%90" target="_blank" rel="noopener">네이버 지도</a>
-            <a href="https://map.kakao.com/?q=%EC%8B%B1%EC%B9%B4%EC%9D%B4%20%EC%97%AD%EC%82%BC%EC%A0%90" target="_blank" rel="noopener">카카오맵</a>
-          </div>
-        </div>
-        <div class="sub-card">
-          <p class="label">주차</p>
-          <p class="big">GS타워 주차장</p>
-          <p class="small">건물 주차장을 이용하실 수 있습니다.</p>
-        </div>
-      </div>
-      <div class="sub-card">
-        <p class="label">메뉴</p>
-        <p class="big">불도장 코스</p>
-        <ol class="course" aria-label="코스 순서">
-          <li><span>특품 냉채</span></li><li><span>불도장</span></li><li><span>흑후추 소고기볶음</span></li><li><span>깐풍육</span></li><li><span>식사 (볶음밥 또는 면)</span></li><li><span>디저트</span></li>
-        </ol>
-      </div>
-    </div>
-
-    <div class="card group" id="after">
-      <div class="group-top">
-        <h3><span class="badge">2차</span>자유 교류</h3>
-      </div>
-      <div class="ov-row three">
-        <div class="sub-card">
-          <p class="label">장소</p>
-          <p class="big" id="afterPlace"></p>
-          <p class="small" id="afterAddr"></p>
-          <div class="maplinks" id="afterMap" hidden>
-            <a id="afterNaver" target="_blank" rel="noopener">네이버 지도</a>
-            <a id="afterKakao" target="_blank" rel="noopener">카카오맵</a>
-          </div>
-        </div>
-        <div class="sub-card">
-          <p class="label">이동 방법</p>
-          <p class="big" id="afterMove"></p>
-          <p class="small" id="afterMoveNote"></p>
-        </div>
-        <div class="sub-card" id="afterNotesCard">
-          <p class="label">기타 안내</p>
-          <ul class="notes" id="afterNotes"></ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="seats" aria-labelledby="h-seats">
-    <div class="sec-head">
-      <h2 id="h-seats">저녁 만찬 좌석배치<span class="draft" id="draftTag">임시 배치</span></h2>
-      <p class="sub">저녁 만찬 동안의 좌석입니다. 성함을 누르시면 프로필을 보실 수 있습니다.</p>
-    </div>
-    <div class="finder">
-      <select id="finder" required aria-label="이름으로 내 자리 찾기"><option value="" disabled selected>이름으로 내 자리 찾기</option></select>
-    </div>
-    <p class="finder-result" id="finderResult" aria-live="polite"></p>
-    <div class="phase-seg" id="phaseSeg" role="group" aria-label="1부, 2부 배치 선택" hidden></div>
-    <div class="tables" id="tables"></div>
-    <div class="legend">
-      <span><i class="f"></i>찾은 자리</span>
-    </div>
-  </section>
-
-  <section id="people" class="band" aria-labelledby="h-people">
-    <div class="sec-head">
-      <h2 id="h-people">참석자 소개</h2>
-      <p class="sub">프로필에서 서로의 게임 취향과 공통점을 확인하시고, 반가운 분께 하트로 인사를 전해 주십시오.</p>
-    </div>
-    <div id="groups"></div>
-  </section>
-
-
-</main>
-
-<footer>
-  <div class="wrap foot-row">
-    <span>문의: 송지아 님(Publishing Business Alignment팀)</span>
-    <span class="me"><span id="meLine"></span><button type="button" class="link" id="logout">로그아웃</button></span>
-  </div>
-</footer>
-</div>
-
-<dialog id="sheet" aria-labelledby="pName">
-  <button class="close" type="button" id="sheetClose">닫기</button>
-  <div class="sheet" id="sheetScroll">
-    <div class="sheet-main">
-      <div class="intro-panel">
-        <h3 class="pname" id="pName"></h3>
-        <p class="prole" id="pRole"></p>
-        <div class="pgrid">
-          <div>
-            <p class="label">회사/조직 소개</p>
-            <p class="org-name" id="pOrg"></p>
-            <p class="org-about" id="pAbout"></p>
-            <p class="org-proj" id="pProj"></p>
-          </div>
-          <div>
-            <p class="label">본인 소개</p>
-            <p class="quote" id="pIntro"></p>
-            <div class="chips" id="pType"></div>
-          </div>
-        </div>
-        <div class="pmeta"><span id="pHeart"></span></div>
-      </div>
-      <div class="facts-panel"><div class="facts" id="pFacts"></div></div>
-    </div>
-    <aside class="side" aria-labelledby="sideTitle">
-      <h4 id="sideTitle">공통점이 많은 참석자</h4>
-      <p class="hint">게임 취향 설문 응답이 겹치는 분들입니다.</p>
-      <div id="pCommon"></div>
-    </aside>
-  </div>
-</dialog>
-
-<script>
 /* =========================================================
-   설정 — 배포 후 SCRIPT_URL만 바꾸면 됩니다.
-   참석자 프로필·좌석·2차 안내·접속 허용 메일은 모두 Code.gs의 DATA에서 관리해요.
-   (이 파일에는 개인 정보가 들어가지 않아요)
+   1) 접속 설정
    ========================================================= */
-const CONFIG = {
-  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyD-c0Fl_NR45tjpPdGriaL3M9ms9gdeuPASPZPmBnzjs7W1BCRKLVSPwylVrpRUN978A/exec",
-  POLL_MS: 15000,          // 화면이 열려 있을 때 새로고침 주기
-  ATTENDEE_STYLE: "plain"  // 행사 개요 참석자 요약: "block"(블럭) 또는 "plain"(블럭 없음)
+const SETTINGS = {
+  EVENT_NAME: '리더십 디너',                                   // 메일 보낸사람 이름, 제목 머리말
+  EVENT_TITLE: '크래프톤 리더십 × 국내 스튜디오 리더십 디너',   // 인증 메일 상단 행사명
+  CONTACT: '송지아',                                          // 인증 메일 하단 문의처
+  // 참석자 외에 접속을 허용할 사람 (운영진 등) — { '메일': '표시 이름' }
+  EXTRA_USERS: {
+    'silversol@krafton.com': '백은솔',
+    'jia.song@krafton.com': '송지아',
+    'jiwon.han@krafton.com': '한지원',
+    'ychung@krafton.com': '정용',
+    'swyoon@krafton.com': '윤성원',
+    'macragge@flywaygames.com': '주예준',   // 외부 접속 테스트용 — 테스트 후 이 줄을 지우고 새 버전으로 배포
+  },
+  // 비밀번호로 바로 들어갈 수 있는 사람 (인증 코드 없이) — { '등록된 메일': '비밀번호' }
+  // 메일은 참석자나 EXTRA_USERS에 등록된 메일이어야 해요. 비밀번호는 사람마다 다르게 정해 주세요.
+  PASSWORD_USERS: {
+    'tsjang@pubg.com': '96d7-e2cn',    // 장태석
+    'chkim@krafton.com': 'mft3-bdm7'   // 김창한
+  },
+  // 도메인 전체를 허용하려면 적어요 (선택). 비워 두면 등록된 메일만 접속할 수 있어요.
+  // 예: ['krafton.com']
+  ALLOWED_DOMAINS: [],
+  SESSION_DAYS: 14,   // 한 번 로그인하면 유지되는 기간
+  CODE_MINUTES: 10    // 인증 코드 유효 시간
 };
+
+/* =========================================================
+   2) 행사 데이터 — 사이트에 보이는 내용은 모두 여기서 관리해요.
+   - email     : 참석자 회사 메일 (로그인 허용 + 댓글 이름 자동 표시). 사이트에는 노출되지 않아요.
+   - listed: false : 좌석표에는 이름만 나오고, 참석자 소개·프로필·공통점 추천에서는 빠져요
+   - 프로필 항목: about(조직 소개), projects(주요 게임 및 프로젝트), product(맡고 있는 프로덕트), intro, ai(게임 개발에서 AI란?), interests,
+     survey.best(Q1) longest(Q2) element(Q3) type(Q4) character(Q5) characterWhy
+   - category  : 그룹 구분 (exec 경영진 / india 인도 본부 / 없으면 스튜디오) — 행사 개요의 참석자 인원과 리스트에 쓰여요
+   - short     : 좌석표에 보일 짧은 직함 (없으면 role을 그대로 써요)
+   - seatOrg   : 좌석표에 보일 소속 (없으면 스튜디오 이름을 써요)
+   - id는 영문 소문자·숫자·하이픈만 (하트·댓글 집계 키라서 공개 후에는 바꾸지 마세요)
+   ========================================================= */
+const DATA = {
+  seatsFinal: true,    // 좌석 확정 후 true로 바꾸면 '임시 배치' 표시가 사라져요
+
+  // 2차 안내 — 비어 있으면 '확정 후 안내'로 보여요. 줄바꿈은 \n
+  after: {
+    place: "무르",
+    address: "서울 강남구 테헤란로29길 8, TJ삼영타워 1층",
+    naverUrl: "https://map.naver.com/p/entry/place/1300257370",   // 네이버 지도 장소 링크 (선택)
+    mapQuery: "서울 강남구 테헤란로29길 8",                       // 카카오맵 검색어
+    move: "싱카이 역삼점에서 도보 약 5분",                         // 이동 방법 (크게)
+    moveNote: "각자 이동해 주시기 바랍니다.",                               // 이동 방법 보충 (작게)
+    notes: [                                                      // 기타 안내 (항목별로)
+      "희망하시는 분에 한해 참석하실 수 있습니다.",
+      "지정석 없이 4~6석 테이블과 바(bar)에서 자유롭게 교류하실 수 있습니다.",
+      "저녁 11시까지 이용하실 수 있습니다."
+    ]
+  },
+
+  studios: [
+    { name: "KRAFTON", category: "exec",
+      about: "",
+      people: [
+        { id: "kim-ch", email: "chkim@krafton.com", name: "김창한", role: "CEO", listed: false,
+          projects: "",
+          intro: "",
+          interests: "",
+          survey: {
+            best: [],
+            longest: "",
+            element: [],
+            type: [],
+            character: "", characterWhy: ""
+          } },
+        { id: "jang-ts", email: "tsjang@pubg.com", name: "장태석", role: "PUBG STUDIOS EPD, Global Publishing Group 그룹장", short: "GP 그룹장", listed: false,
+          projects: "",
+          intro: "Global Publishing Group, PUBG Franchise Group, PUBG STUDIOS를 총괄하고 있습니다.",
+          interests: "팬덤 서비스와 크래프톤의 상업적 성공을 연결하는 것.",
+          survey: {
+            best: ["The Last of Us Part I", "League of Legends", "Inscryption"],
+            longest: "PUBG (1,500시간 이상)",
+            element: ["조작감", "그래픽, 아트 스타일"],
+            type: ["빡겜형"],
+            character: "트레버 (GTA 5)", characterWhy: "규칙에 얽매이지 않는 모습"
+          } }
+      ]},
+    { name: "5minlab",
+      about: "게임 개발 스튜디오로, Overgeared Hero: Merge RPG와 SMASH LEGENDS 등의 게임을 제작해 왔습니다.",
+      people: [
+        { id: "park-mh", email: "moon.park@5minlab.com", name: "박문형", role: "대표",
+          projects: "Overgeared Hero: Merge RPG, SMASH LEGENDS",
+          intro: "2013년 창업 이후 5민랩을 운영하며 모든 개발작에 직간접적으로 기여해 왔습니다. 도전과 실패를 거듭했고, 최근에는 Dinkum Together의 프로젝트 디렉터와 Overgeared Hero: Merge RPG의 총괄 프로듀서를 맡았습니다.",
+          interests: "5민랩의 성장, Overgeared Hero: Merge RPG의 성공, 자전거 타기.",
+          survey: {
+            best: ["Ultima Online", "Transport Tycoon", "Tribes"],
+            longest: "Football Manager",
+            element: ["육성", "탐험"],
+            type: ["즐겜형", "협동형"],
+            character: "특별히 없습니다.", characterWhy: ""
+          } },
+        { id: "lee-pg", email: "pyeongguk.lee@5minlab.com", name: "이평국", role: "PD",
+          projects: "템빨용사",
+          intro: "",
+          interests: "",
+          survey: {
+            best: [],
+            longest: "",
+            element: [],
+            type: [],
+            character: "", characterWhy: ""
+          } }
+      ]},
+    { name: "9B Studio",
+      about: "서로 다른 재능과 관점을 가진 구성원들이 함께 새로운 재미를 탐구하는 게임 개발 스튜디오입니다. 상상력과 깊이 있는 고민, 협업을 바탕으로 오래 기억할 수 있는 경험을 만듭니다.",
+      people: [
+        { id: "kim-sh", email: "sungkim@9bstudio.com", name: "김성훈", role: "대표",
+          projects: "개발 중: Project Tuna, Project PX, Project Orion",
+          intro: "머리가 복잡할 때는 밖에 나가 뛰고, 맥주 한 잔을 마시며 동료들과 이야기 나누는 것을 좋아합니다.",
+          interests: "KIA 타이거즈, 테니스, 인공지능과 새로운 기술의 발전.",
+          survey: {
+            best: ["Clash Royale", "Romance of the Three Kingdoms II", "Uncharted Waters 시리즈"],
+            longest: "Clash Royale",
+            element: ["전투", "두뇌 플레이"],
+            type: ["즐겜형", "탐구형"],
+            character: "시틀라리 (Genshin Impact)", characterWhy: "최근 게임에서 가장 예쁜 캐릭터"
+          } },
+        { id: "choi-jg", email: "icemao@9bstudio.com", name: "최종규", role: "PD",
+          projects: "Project TUNA",
+          product: "TUNA 프로젝트에서 PD를 맡고 있습니다. 소울라이크 오픈월드를 만들고 있습니다.",
+          intro: "게임이 좋아서 게임을 만들기 위해 프로그래머로 시작해서 지금은 새로운 IP로 자리매김을 할 게임을 만들고자 합니다. 이 프로젝트를 시작하면서 AI 가 발전하면서 게임 개발의 페러다임이 바뀔 것이라 생각했습니다. 큰 규모의 게임을 개발하는 프로세스에 어떻게 AI를 활용해야 하는지, 향상된 생산성으로 어떤 것 까지 가능할지가 관심사 입니다.",
+          ai: "무엇이든 7~80점 까지 빠르게 만들어 줄 수 있는 도구. 덕분에 더 많은 시도를 해볼 수 있고, 이전에 90점에서 만족했어야 한다면 95점 이상의 결과물을 만들어 볼 수 있게 되리라 봅니다.",
+          interests: "",
+          survey: {
+            best: ["문명", "엘든링", "포켓몬스터"],
+            longest: "문명",
+            element: ["전투", "탐험"],
+            type: ["빡겜형", "협동형"],
+            character: "다스베이더 (스타워즈 포스 언리시드)", characterWhy: "원래 좋아하던 스타워즈 캐릭터를 직접 플레이 해 볼 수 있어서 좋았습니다"
+          } }
+      ]},
+    { name: "Bluehole Studio",
+      about: "TERA와 ELYON 등 온라인 게임 개발 경험을 보유한 스튜디오입니다. PUBG 프랜차이즈 기반 신작과 TERA 후속 프로젝트 등을 개발하고 있습니다.",
+      people: [
+        { id: "cho-di", email: "junon@bluehole.com", name: "조두인", role: "대표",
+          projects: "TERA, ELYON\n개발 중: Project V, 테라2",
+          intro: "블루홀스튜디오에서 다양한 게임을 개발하고 있으며, 게임 제작과 인공지능을 연결하는 방법에 대해 이야기 나누고 싶습니다.",
+          interests: "인공지능, 게임, 자동차, VIP 서비스, 위스키와 사케, 좋은 레스토랑과 맛집.",
+          survey: {
+            best: ["Minecraft", "Grand Theft Auto 시리즈", "Forza Horizon 시리즈"],
+            longest: "Grand Theft Auto 시리즈",
+            element: ["전투", "탐험", "다른 플레이어와의 상호작용", "자유도"],
+            type: ["빡겜형", "즐겜형", "탐구형", "협동형"],
+            character: "마스터 치프 (Halo series)", characterWhy: "도전과 해결의 든든한 동료"
+          } },
+        { id: "ahn-js", email: "joonseok@bluehole.com", name: "안준석", role: "개발본부장",
+          projects: "프로젝트 V",
+          product: "시장 기회를 바로 라이브 게임화 할 수 있는 슈터플랫폼을 만들고 있습니다. PUBG IP 프랜차이즈 세계관을 기반으로 북미풍 비주얼을 쌓고 있고 첫 모드로 익스트랙션 맵을 만들고 있습니다.",
+          intro: "12년은 프로그래머로 12년은 PD로 다양한 규모, 플랫폼, 장르의 게임들을 제작해 오고 있습니다. 요즘은 내가 필요한 것, 좋아하는 것, 재밌어 하는 것들을 스스로 만드는 것에 빠져 있습니다.",
+          ai: "0인 개발이 되겠다. 왜 더 빠르게 안될까. 종량제의 무서움. 에 더해 앞으로 남이 만드는 게임을 할까 라는 생각이 들곤 합니다.",
+          interests: "",
+          survey: {
+            best: ["대항해시대", "레인보우식스", "갓오브워"],
+            longest: "스타크래프트",
+            element: ["전투", "그래픽·아트 스타일"],
+            type: ["협동형", "경쟁형"],
+            character: "레오나 (LOL)", characterWhy: "검방빛 탱커인듯 아닌듯 이니시하며 적진 한복판에 뛰어들어 한타를 만들어내는 매력이 좋았었습니다. (지금 레오나 메타는 몰라요 ^^;)"
+          } }
+      ]},
+    { name: "Dreamotion",
+      about: "Ronin: The Last Samurai와 My Little Puppy 등을 개발한 게임 스튜디오입니다. 마상 창시합을 소재로 한 Project Joust를 개발하고 있습니다.",
+      people: [
+        { id: "lee-jy", email: "skatti@dreamotion.us", name: "이준영", role: "대표",
+          projects: "",
+          product: "Ronin2를 개발할 예정입니다.",
+          intro: "읽고, 달리고, 마시며 여전히 게임 개발을 갈망하는 딸아들 쌍둥이 아빠입니다.",
+          ai: "두려움과 호기심을 동시에 불어 넣어주는 무한한 가능성의 도구",
+          interests: "",
+          survey: {
+            best: ["Journey", "What Remains of Edith Finch", "ICO"],
+            longest: "월드 오브 워크래프트",
+            element: ["세계관·서사·캐릭터", "그래픽·아트 스타일"],
+            type: ["빡겜형", "즐겜형"],
+            character: "가로쉬 헬스크림 (월드 오브 워크래프트)", characterWhy: "파괴! 공포! 죽음! 혼돈!"
+          } },
+        { id: "ryu-sj", email: "ducklmg@dreamotion.us", name: "류성중", role: "CTO",
+          projects: "Ronin: The Last Samurai, My Little Puppy\n개발 중: Project Joust",
+          intro: "여전히 게임 개발의 꿈을 꾸는 20년 차 프로그래머입니다. Ronin: The Last Samurai, My Little Puppy 등을 개발한 10년 차 게임사 드림모션에서 현재 중세 마상창 전투 게임 Project Joust의 프로젝트 디렉터를 맡고 있습니다.",
+          interests: "내러티브 싱글 플레이 게임, 건담, 전투기 프라모델, 천체 망원경.",
+          survey: {
+            best: ["Call of Duty 시리즈", "Star Wars: X-Wing 시리즈", "Portal"],
+            longest: "Microsoft Flight Simulator",
+            element: ["두뇌 플레이", "세계관, 서사, 캐릭터"],
+            type: ["즐겜형", "탐구형"],
+            character: "글라도스 (Portal)", characterWhy: "자기 역할에 충실한 귀여운 악역"
+          } }
+      ]},
+    { name: "Flyway Games",
+      about: "플랫폼과 장르의 제약을 넘어 다양한 아이디어와 새로운 플레이 경험을 탐구하는 게임 스튜디오입니다.",
+      people: [
+        { id: "kim-sy", email: "suyoungkim@flywaygames.com", name: "김수영", role: "대표",
+          projects: "Waltz and Jam, Ascend to ZERO",
+          intro: "일과 가정 사이에서 아슬아슬하게 균형을 잡으며 생활하는 워킹맘입니다.",
+          interests: "새로운 배움과 경험, 인공지능으로 이것저것 만들어보기, 언제나 만족스러운 일본 여행.",
+          survey: {
+            best: ["StarCraft", "World of Warcraft", "League of Legends"],
+            longest: "League of Legends",
+            element: ["전투", "탐험", "다른 플레이어와의 상호작용", "그래픽, 아트 스타일"],
+            type: ["협동형", "경쟁형"],
+            character: "라이즈, 잔나 (리그 오브 레전드), 언데드 종족 (월드 오브 워크래프트)", characterWhy: ""
+          } },
+        { id: "yu-sj", email: "godbell@flywaygames.com", name: "유신종", role: "PD",
+          projects: "NS 모바일, Seed Program",
+          product: "NS Live.에서는 최근 AI를 최대한 활용해서 소규모여서 못했던 일들을 진행하고 있습니다. 각종 이슈 대응은 기본이고 코스튬 제작을 최대한 자동화해서 출시까지 목표로 R&D 하고 있습니다. 신작에서는 시작부터 모든 공정을 AI를 기반으로 제작하는걸 목표로 빠른 이터레이션을 통해 재미 검증에 시간을 많이 쓸 수 있도록 하고 있습니다. 케쥬얼하고 지속 가능한 익스트랙션 장르라는 어려운 숙제를 해결해보고자 합니다.",
+          intro: "테라로 시작해 모바일 수집형, PUBG LitePC, NS, TrinitySurvivors 등을 거쳐 지금은 NS Live, 익스트랙션 슈터 게임 신작을 진행하고 있습니다. 늦은 나이에 육아를 시작해서 세상과 아이의 격변속에서 정신없이 지내고 있습니다.",
+          ai: "재밌고 신나지만 내자리를 내가 뺏고 있는 것 같아 그만큼 무섭습니다. 열심히 사용하지만 결국 기존 방식 위에서 효율을 찾는 수준으로 생각하고 있는게 아닌지.. AI를 써서 일 하는 게 아니라 AI와 함께 일 하는 법을 찾고 있습니다.",
+          interests: "",
+          survey: {
+            best: ["월드 오브 워크래프트", "디아블로", "언차티드"],
+            longest: "월드 오브 워크래프트",
+            element: ["전투", "탐험", "세계관·서사·캐릭터", "그래픽·아트 스타일", "음악·사운드"],
+            type: ["수집형", "즐겜형", "관전형"],
+            character: "크래토스 (갓오브워 라그나로크)", characterWhy: "나보다 나은 자식을 바라는 아빠의 모습"
+          } }
+      ]},
+    { name: "inZOI Studio",
+      about: "라이프 시뮬레이션 게임 inZOI를 개발하는 스튜디오입니다. 플레이어가 인물과 공간을 만들고 다양한 삶과 관계를 경험하는 게임을 선보입니다.",
+      people: [
+        { id: "kim-hj", email: "kjun@inzoistudio.com", name: "김형준", role: "대표",
+          projects: "inZOI",
+          intro: "한 가지 일에 오래 집중하기보다는 새로운 변화를 좋아합니다.",
+          interests: "게임 플레이보다 게임 개발을 더 좋아하며, 최근에는 인공지능을 활용한 게임과 개발 도구 만들기에 빠져 있습니다.",
+          survey: {
+            best: ["The Sims 시리즈", "StarCraft", "VALORANT", "Battlefield 시리즈"],
+            longest: "StarCraft, 약 1만 2천 승",
+            element: ["전투", "두뇌 플레이", "육성", "커스터마이징"],
+            type: ["즐겜형", "탐구형", "경쟁형"],
+            character: "마린 (StarCraft)", characterWhy: "기억을 조작하는 신경 재사회화"
+          } },
+        { id: "chae-jd", email: "leonard@inzoistudio.com", name: "채종득", role: "TD",
+          projects: "",
+          intro: "",
+          interests: "",
+          survey: {
+            best: [],
+            longest: "",
+            element: [],
+            type: [],
+            character: "", characterWhy: ""
+          } }
+      ]},
+    { name: "JOFSOFT",
+      about: "요리와 3인칭 슈팅을 결합한 Pizza Bandit을 제작한 스튜디오입니다. 이동 거점을 활용한 오픈월드 생존 제작 슈팅 프로젝트도 개발하고 있습니다.",
+      people: [
+        { id: "kim-jh", email: "neolucky@jofsoft.com", name: "김정호", role: "대표",
+          projects: "Pizza Bandit\n개발 중: Project Nomad",
+          intro: "가족과 일상을 함께 보내는 것, 동료들과 게임을 만드는 모든 과정을 좋아합니다.",
+          interests: "가족, 동료, 게임.",
+          survey: {
+            best: ["Monster Hunter 시리즈", "Resident Evil 시리즈", "World of Warcraft"],
+            longest: "Monster Hunter 시리즈",
+            element: ["전투", "세계관, 서사, 캐릭터"],
+            type: ["즐겜형", "관전형"],
+            character: "에이다 웡 (Resident Evil series)", characterWhy: "모든 면에서 멋진 캐릭터"
+          } },
+        { id: "park-hg", email: "abroute@jofsoft.com", name: "박후규", role: "개발 리드",
+          projects: "Nomad, Pizza Bandit",
+          product: "Pizza Bandit PD, 신작인 Project Nomad의 PD",
+          intro: "게임 기획으로 시작해 지금은 소규모 개발팀을 이끌고 있습니다. 요즘은 KMR 준비로 한창입니다.",
+          ai: "AI는 아주 훌륭한 도구. 다만 AI가 대답할 질문을 던지는 것은 사람의 몫.",
+          interests: "",
+          survey: {
+            best: ["this war of mine", "palworld", "payday2"],
+            longest: "league of legends, palworld",
+            element: ["조작감", "전투"],
+            type: ["수집형", "협동형"],
+            character: "게롤트 (witcher)", characterWhy: "자유롭고 굴복하지 않음"
+          } }
+      ]},
+    { name: "Loonshot Games",
+      about: "캐릭터 수집형 모바일 롤플레잉 게임을 개발하는 스튜디오입니다.",
+      people: [
+        { id: "noh-kw", email: "kwnoh@krafton.com", name: "노경원", role: "대표",
+          projects: "개발 중: Project Camp, Witch Off-Duty",
+          intro: "갈등을 중재하는 것을 좋아하면서도, 갈등 자체를 즐기는 방법을 배우려고 노력하고 있습니다.",
+          interests: "사춘기 중학생 두 아들과 잘 지내는 방법.",
+          survey: {
+            best: ["PUBG", "StarCraft", "Prince of Persia"],
+            longest: "StarCraft",
+            element: ["두뇌 플레이", "자유도"],
+            type: ["즐겜형", "관전형"],
+            character: "다크템플러 (StarCraft)", characterWhy: "게임을 한 방에 뒤집을 수 있는 매력"
+          } },
+        { id: "kim-kh", email: "kikiki@loonshotgames.com", name: "김기형", role: "PD",
+          projects: "Project AA",
+          product: "프로젝트 AA의 PD를 맡고 있습니다.단순히 인게임 경험을 설계하는 데 그치지 않고, 캐릭터와의 관계를 쌓아 가는 콘텐츠까지 포함해 IP 전반의 경험을 디자인하고 있습니다. 전투만 놓고 보면 클래시 로얄의 플레이 구조를 PvE에 맞게 재해석한 게임이라고 할 수 있습니다.",
+          intro: "여러 게임의 코어 설계를 하는 일을 하다가 현재는 모바일 서브컬쳐 게임을 만드는 중입니다. 회사에서는 게임 제작에 대해 디렉션 주는 일을 하고 있고, 집에서는 아들이 유튜브 채널을 운영 하고 있어 영상 제작에 대한 멘토링을 하고 있습니다.",
+          ai: "AI는 미래에 나에게 남을 유일한 팀원이라고 생각됩니다. 현재의 팀원들은 파트너로서 존재하지 않을까 싶습니다. 장기적으로는 AI 기술이 상향평준화 되는 시기에 나와 파트너들이 할 수 있는 일은 무엇일까, 단기적으로는 AI에 반감이 많은 서브컬쳐 유저를 대상으로 어떻게 게임을 설득해 갈 것인가가 가장 큰 고민입니다",
+          interests: "",
+          survey: {
+            best: ["GTA vice city", "젤다(야숨)", "클래시로얄"],
+            longest: "클래시로얄",
+            element: ["세계관·서사·캐릭터", "그래픽·아트 스타일"],
+            type: ["즐겜형"],
+            character: "링크 (젤다 야숨)", characterWhy: "힘없이 보이는 녀석이 말도 안되는 일을 혼자 해쳐나가는 모습이 좋음"
+          } }
+      ]},
+    { name: "Olivetree Games",
+      about: "전 세계 누구나 함께 즐길 수 있는 소셜, 캐주얼, 퍼즐 게임을 만드는 스튜디오입니다. 완성도 높은 게임으로 일상에 즐거운 경험을 전하고자 합니다.",
+      people: [
+        { id: "lee-cm", email: "changmlee@olivetreegames.com", name: "이창명", role: "대표",
+          projects: "개발 중: Merge in Bloom",
+          intro: "자연과 풍경 영상, 세계테마기행 같은 여행 다큐멘터리를 좋아합니다. 모바일 퍼즐 게임을 즐기며, 콘솔에서는 Call of Duty 시리즈를 모두 플레이할 만큼 좋아합니다.",
+          interests: "Puzzle, Social, Bloom, Goodness & Joy",
+          survey: {
+            best: ["The Last of Us Part I", "Call of Duty 시리즈", "Township"],
+            longest: "Homescapes",
+            element: ["조작감", "탐험", "세계관, 서사, 캐릭터", "그래픽, 아트 스타일"],
+            type: ["즐겜형", "탐구형"],
+            character: "조엘 (The Last of Us series)", characterWhy: "사랑의 가치와 희생을 닮고 싶음"
+          } },
+        { id: "kwon-hm", email: "nikki.kwon@olivetreegames.com", name: "권현미", role: "PD",
+          projects: "",
+          product: "Merge in Bloom이라는 머지2 장르의 게임을 최근 소프트런칭했습니다.",
+          intro: "15년째 모바일 퍼즐 게임을 만들고 있습니다. 은퇴 전에 글로벌에서 성공한 퍼즐 게임을 꼭 만들고 싶어요!",
+          ai: "더 적은 인력, 더 적은 기간으로 할 수 있는 것들이 훨씬 많아졌다고 느낍니다. 다만 AI를 단순히 업무 생산성을 높이는 도구를 넘어 게임의 재미와 완성도를 높이는 데 어떻게 활용할 수 있을지 고민이 필요할 것 같습니다.",
+          interests: "",
+          survey: {
+            best: ["캔디크러쉬 사가", "동물의 숲", "WoW"],
+            longest: "캔디크러쉬 시리즈, WoW, 가십하버",
+            element: ["육성"],
+            type: ["경쟁형"],
+            character: "너굴 (동물의 숲)", characterWhy: "무인도에서도 사업을 일으키는 추진력과 사업 수완을 닮고 싶습니다"
+          } }
+      ]},
+    { name: "OmniCraft Labs",
+      about: "플랫폼과 장르의 경계를 넘어 게임을 개발하는 스튜디오입니다. 현대 배경 오컬트 액션과 PUBG 세계관 기반 슈팅 프로젝트를 개발하고 있습니다.",
+      people: [
+        { id: "noh-jh", email: "jhnoh@omnicraftlabs.co.kr", name: "노정환", role: "대표",
+          projects: "개발 중: Project CEN, Project GW",
+          intro: "오리지널 지식재산으로 성장시키려는 오컬트 액션 게임과 PUBG 지식재산 기반 신작을 개발하고 있습니다.",
+          interests: "크고 작은 자동차, 오래된 자동차와 새로운 자동차, 한국의 왕실 역사.",
+          survey: {
+            best: ["Diablo III", "Aion", "StarCraft"],
+            longest: "StarCraft",
+            element: ["전투", "육성", "세계관, 서사, 캐릭터"],
+            type: ["즐겜형"],
+            character: "게롤트 (The Witcher 3)", characterWhy: "어둡고 고독한 분위기의 매력"
+          } },
+        { id: "cho-jh", email: "jojo81@omnicraftlabs.co.kr", name: "조종호", role: "TD",
+          projects: "Project CEN",
+          product: "ProjectCEN, 수집형 액션RPG",
+          intro: "최근 하고 있는 작업은 1) 로컬 ML 기반 스모크/플레이 테스트 제작, 2) 프로젝트 전체를 온톨로지로 구성하는 일(PoC 단계, object/relationship 스키마 구성)입니다.",
+          ai: "AI 시대의 경쟁력 있는 게임의 해자는 무엇인가",
+          interests: "",
+          survey: {
+            best: ["ICO", "하프라이프2", "마리오64"],
+            longest: "퀘이크3 아레나",
+            element: ["전투", "탐험", "세계관·서사·캐릭터"],
+            type: ["즐겜형", "탐구형"],
+            character: "", characterWhy: ""
+          } }
+      ]},
+    { name: "Paparang Studio",
+      about: "",
+      people: [
+        { id: "lee-es", email: "eunseok@krafton.com", name: "이은석", role: "대표",
+          projects: "",
+          intro: "넥슨에서 오랫동안 근무했으며, 올해부터 크래프톤에서 일하고 있습니다. Vindictus, Durango: Wild Lands 등을 개발했습니다.",
+          interests: "게임의 창발성, 로망, 말초적 본능, 인공지능, 기술적 특이점.",
+          survey: {
+            best: ["Half-Life 2 (2004)", "Metal Gear Solid (1998)", "ICO (2001)"],
+            longest: "The Legend of Zelda: Ocarina of Time (1998)",
+            element: ["조작감", "탐험"],
+            type: ["즐겜형"],
+            character: "디바/송하나 (Overwatch series)", characterWhy: "메카닉 파일럿이자 프로게이머"
+          } },
+        { id: "kim-ij", email: "berry.map@krafton.com", name: "김인준", role: "총괄매니저",
+          projects: "",
+          product: "스튜디오 운영 자동화를 위한 다양한 프로덕트를 개발/운영하고 있습니다.",
+          intro: "게임 사업, 개발 PM 매니저 등 게임 개발 프로세스에 필요한 다양한 역할을 맡아왔습니다.",
+          ai: "",
+          interests: "",
+          survey: {
+            best: ["하데스"],
+            longest: "DOTA2",
+            element: ["세계관·서사·캐릭터", "그래픽·아트 스타일"],
+            type: ["수집형", "협동형"],
+            character: "", characterWhy: ""
+          } }
+      ]},
+    { name: "ReLU Games",
+      about: "딥러닝과 게임의 융합을 통해 새로운 플레이 경험을 만드는 스튜디오입니다. 딥러닝을 게임의 본질적인 재미를 발견하는 도구로 탐구합니다.",
+      people: [
+        { id: "han-dh", email: "h64d5791@relugames.com", name: "한동훈", role: "개발총괄, EPD", short: "개발총괄",
+          projects: "MIMESIS, Magical Mic Duel: Senpai, Hear My Spell, Uncover the Smoking Gun",
+          product: "회사내 EPD, 미메시스 PD를 겸하고 있습니다. 항상 AI가 만들어내는 새로운 경험이 핵심인 게임을 추구하고 있습니다.",
+          intro: "게임 서버 개발로 시작해 지금 렐루게임즈 개발을 이끌고 있습니다. 새로운 환경과 기술을 좋아해서 항상 게임 시장의 변화가 크게 생길 때마다 최전방에서 일하길 선호해왔습니다. 현재는 AI Native 게임 발굴에 관심이 많고, 3년째 AI 시대의 변화를 읽고 살아남기 위해서 안간힘을 쓰고 있습니다. 더불어 최근에는 AI가 바꾸는 개발 환경과 프로세스에 대한 고민과 테스트를 좋아합니다.",
+          ai: "인류 역사상 가장 위대한 도구이자, 우리가 지금까지 당연하게 여겨 왔던 모든 것을 파괴하고 새로운 질서와 법칙을 만들어 낼 도구입니다.",
+          interests: "",
+          survey: {
+            best: ["위처3", "WOW", "삼국지"],
+            longest: "데드셀, 삼국지",
+            element: ["전투", "두뇌 플레이"],
+            type: ["빡겜형"],
+            character: "링크 (젤다 시리즈)", characterWhy: "주어진 도구로 개발자조차 예상하지 못한 방법을 찾아내는 모습이 제가 추구하는 모습과 닮았습니다"
+          } }
+      ]},
+    { name: "RisingWings",
+      about: "캐주얼과 미드코어 모바일 게임의 개발 경험을 보유한 스튜디오입니다. PUBG 프랜차이즈 기반 모바일 히어로 슈팅 프로젝트를 개발하고 있습니다.",
+      people: [
+        { id: "ahn-bc", email: "iamabc@risingwings.com", name: "안병천", role: "대표",
+          projects: "Golf King: World Tour, Defense Derby\n개발 중: Project Aegis",
+          intro: "효율을 추구하며, 과학적으로 증명된 사실만을 신뢰합니다.",
+          interests: "",
+          survey: {
+            best: ["그런 생각을 해본 적 없습니다."],
+            longest: "League of Legends",
+            element: ["전투", "다른 플레이어와의 상호작용"],
+            type: ["경쟁형"],
+            character: "게롤트 (The Witcher series)", characterWhy: ""
+          } },
+        { id: "lee-dg", email: "deukkyu.lee@risingwings.com", name: "이득규", role: "PD, AX 팀장(겸)", short: "PD",
+          projects: "Project SP",
+          product: "SP는 AI Native 개발로 대규모 RPG를 소수 인원이 완성시키는 것을 목표로 개발 중입니다.",
+          intro: "1996년부터 한국게임 개발사들의 테스트/모니터요원을 시작으로 1997년부터 게임잡지 필자로 활동하다 1999년 PS1 게임 기획으로 시작해 PC/모바일 MMORPG 개발을 거쳐 신작 RPG를 개발하고 있습니다. 2025년 카카오임팩트에서 개최한 AITOP100 본선 진출, 2026년 1월 OpenAI 해커톤 대상, 12월 전국민 AI 대회 AI 챔피언 일반 트랙 3위로 부총리 겸 과학정보기술장관상 수상했습니다.",
+          ai: "팀으로 AI와 일하는 법을 구축하기 위한 다양한 방법들을 도전 중이며 품질과 목표를 달성하기 위해 노력 중입니다.",
+          interests: "",
+          survey: {
+            best: ["발더스게이트3", "GTA", "젤다의 전설"],
+            longest: "대항해시대 오리진",
+            element: ["두뇌 플레이", "육성"],
+            type: ["빡겜형", "탐구형"],
+            character: "오카베 린타로 (슈타인즈 게이트)", characterWhy: "친구를 위해 모든 것을 바치는 모습"
+          } }
+      ]},
+    { name: "KRAFTON India Div.", category: "india",
+      about: "",
+      people: [
+        { id: "son-hi", email: "seansohn@krafton.com", name: "손현일", role: "India Div. 본부장", short: "India Div. 본부장", seatOrg: "KRAFTON",
+          projects: "",
+          intro: "",
+          interests: "",
+          survey: {
+            best: [],
+            longest: "",
+            element: [],
+            type: [],
+            character: "", characterWhy: ""
+          } },
+        { id: "lim-bh", email: "bh.lim@krafton.com", name: "임병현", role: "IN Production Management Team 팀장", short: "IN PM Team 팀장", seatOrg: "KRAFTON",
+          projects: "",
+          product: "Cricket All Stars. 트리플A급 그래픽과 마이팀 덱 성장 경험을 인도 크리켓 게임 유저에게 제공.",
+          intro: "게임 기획으로 시작해서 지금은 인도 관련 일을 4년 가량 하고 있습니다. 크리켓 게임 제작 관리를 메인으로 하고 있습니다. 역사와 철학을 좋아합니다. 요즘은 아내와 같이 여러 나라 여행 다니는 재미에 빠져 있습니다.",
+          ai: "게임 개발 관련해서는 개인적으로만 사용 중입니다. AI가 인간 개발자와 비슷하거나 더 잘하는 영역이 너무 빨리 늘어나고 있고 개발 속도와 비용이 극적으로 싸지고 있습니다. 대형 게임 개발 프로젝트의 기회가 거의 없어질 거란 확신이 듭니다.",
+          interests: "",
+          survey: {
+            best: ["대항해시대 온라인", "크루세이더 킹즈3", "포켓몬스터 1세대"],
+            longest: "유로파 유니버셜리스 4 (860시간)",
+            element: ["육성", "탐험"],
+            type: ["탐구형"],
+            character: "이상해씨 (포켓몬스터)", characterWhy: "커다란 씨앗을 얹고 다니는 게 귀여워요. 스타팅 포켓몬이라 이상해씨와 고생한 추억이 쌓여서 좋아해요"
+          } }
+      ]}
+  ],
+
+  // 좌석 — 저녁 만찬 고정 배치. 테이블마다 위쪽 줄(side1), 아래쪽 줄(side2), 한 줄에 7석 또는 8석.
+  // 참석자 id, "#S&O 운영진" 같은 표시용 문자열, 또는 null(빈자리)
+  // 2부 자리 교체가 확정되면 아래 SEAT_SWAP_PLAN의 내용을 이 목록에 추가하고, 첫 항목 label을 "1부"로 바꿔 주세요.
+  phases: [
+    { label: "",
+      tables: [
+        { key: "A",
+          side1: ["son-hi", "kim-hj", "kim-jh", "noh-jh", "kim-sy", "lee-jy", "park-mh"],
+          side2: ["noh-kw", "kim-sh", "lee-cm", "kim-ch", "ahn-bc", "cho-di", "lee-es"] },
+        { key: "B",
+          side1: ["ryu-sj", "kim-ij", "kim-kh", "jang-ts", "lee-pg", "cho-jh", "park-hg", "#S&O 운영진"],
+          side2: ["choi-jg", "lim-bh", "chae-jd", "han-dh", "kwon-hm", "ahn-js", "yu-sj", "lee-dg"] }
+      ] }
+  ]
+};
+/* 2부 자리 교체안 (보류) — 사이트에는 보이지 않아요. 확정되면 DATA.phases에 옮겨 주세요. */
+const SEAT_SWAP_PLAN =
+{ label: "2부", time: "약 오후 8시부터", desc: "후식 및 담소", startsAt: "2026-12-23T20:00:00+09:00",
+      tables: [
+        { key: "A",
+          side1: ["lim-bh", "kim-kh", "han-dh", "ryu-sj", "ahn-js", "cho-jh", "park-hg", "lee-pg"],
+          side2: ["#S&O 운영진", "kwon-hm", "lee-dg", "kim-ij", "kim-ch", "choi-jg", "yu-sj", "chae-jd"] },
+        { key: "B",
+          side1: ["lee-cm", "kim-sy", "kim-hj", "jang-ts", "lee-es", "noh-jh", "kim-jh"],
+          side2: ["lee-jy", "park-mh", "kim-sh", "son-hi", "cho-di", "noh-kw", "ahn-bc"] }
+      ] };
+
 
 /* ========================================================= */
-const $ = (s, el = document) => el.querySelector(s);
-let STUDIOS = [], PHASES = [], AFTER = {}, SEATS_FINAL = false, PHASE = 0;
-const PEOPLE = {}, STUDIO_OF = {}, SEAT_OF = {}, TASTE = {};
-const LISTED = p => p.listed !== false;
+const HEARTS = 'hearts';
+const COMMENTS = 'profile_comments';
+const HEART_HEADER = ['시각', '사용자', '대상', '상태'];
+const COMMENT_HEADER = ['시각', '대상', '이름', '내용', '숨김', '작성자'];
+const ID_RE = /^[a-z0-9-]{1,40}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CACHE_SEC = 5;
 
-function store(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
-function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
-function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
-function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-const filled = v => Array.isArray(v) ? v.some(x => String(x).trim()) : (typeof v === "string" && v.trim() !== "");
-const list = v => Array.isArray(v) ? v.filter(x => String(x).trim()) : (filled(v) ? String(v).split("\n").filter(x => x.trim()) : []);
-const seatOf = (id, pi) => SEAT_OF[id] && SEAT_OF[id][pi];
-const seatText = (id, pi) => { const s = seatOf(id, pi); return s ? `${s.table} 테이블 ${s.no}번` : ""; };
-
-let TOKEN = store("dinner-token", null);
-let ME = null;                 // { id, name } — 로그인한 사람
-let hearts = {};               // id -> 하트 수
-let mine = new Set();          // 내가 하트를 누른 id
-
-function initData(d) {
-  STUDIOS = d.studios || []; AFTER = d.after || {}; SEATS_FINAL = !!d.seatsFinal;
-  PHASES = Array.isArray(d.phases) && d.phases.length ? d.phases : [{ label: "", tables: d.tables || [] }];
-  STUDIOS.forEach(g => { STUDIO_OF[g.name] = g; g.people.forEach(p => { p.studio = g.name; p.survey = p.survey || {}; PEOPLE[p.id] = p; }); });
-  PHASES.forEach((ph, pi) => (ph.tables || []).forEach(t => [t.side1, t.side2].forEach((side, si) => (side || []).forEach((id, i) => {
-    if (id && PEOPLE[id]) { SEAT_OF[id] = SEAT_OF[id] || {}; SEAT_OF[id][pi] = { table: t.key, no: si * (t.side1 || []).length + i + 1 }; }
-  }))));
-  // 행사 당일 2부 시작 시각이 지나면 2부 배치를 먼저 보여 줘요
-  const now = Date.now();
-  PHASES.forEach((ph, pi) => { const t = Date.parse(ph.startsAt || ""); if (!isNaN(t) && now >= t && now < t + 6 * 3600000) PHASE = pi; });
-  Object.values(PEOPLE).forEach(p => TASTE[p.id] = tasteOf(p));
+/** 최초 1회 실행: 시트 생성 + 권한 승인(시트·메일 발송) */
+function setup() {
+  getSheet_(HEARTS, HEART_HEADER);
+  getSheet_(COMMENTS, COMMENT_HEADER);
+  MailApp.getRemainingDailyQuota();
+  Logger.log('등록된 접속 메일: ' + Object.keys(directory_()).length + '개');
 }
 
-/* ---------- 공통점 계산 ---------- */
-function norm(s) {
-  return String(s).toLowerCase()
-    .replace(/\(.*?\)/g, "").replace(/시리즈|series/g, "")
-    .replace(/[\s:·,.'’\-]/g, "").trim();
-}
-function headOf(s) { return String(s).split(/[,(]/)[0].trim(); }
-function charGame(s) { const m = String(s).match(/\(([^)]+)\)/); return m ? m[1] : ""; }
-function tasteOf(p) {
-  const sv = p.survey, games = new Map(), add = (m, label) => { const k = norm(label); if (k && k.length > 1 && !m.has(k)) m.set(k, label.trim()); };
-  list(sv.best).forEach(g => add(games, headOf(g) || g));
-  if (filled(sv.longest)) add(games, headOf(sv.longest));
-  if (filled(sv.character) && charGame(sv.character)) add(games, charGame(sv.character));
-  const types = new Map(), els = new Map();
-  list(sv.type).forEach(t => add(types, t));
-  list(sv.element).forEach(e => add(els, e));
-  return { games, types, els };
-}
-function commonWith(id) {
-  const me = TASTE[id];
-  if (!me.games.size && !me.types.size && !me.els.size) return [];
-  return Object.values(PEOPLE).filter(p => p.id !== id && LISTED(p)).map(p => {
-    const o = TASTE[p.id], shared = [];
-    me.games.forEach((label, k) => { if (o.games.has(k)) shared.push(["gm", label]); });
-    me.types.forEach((label, k) => { if (o.types.has(k)) shared.push(["kw", label]); });
-    me.els.forEach((label, k) => { if (o.els.has(k)) shared.push(["co", label]); });
-    const score = shared.reduce((s, [t]) => s + (t === "gm" ? 2 : 1), 0);
-    return { p, shared, score };
-  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score || b.shared.length - a.shared.length).slice(0, 3);
+/** 행사 후 실행: 모든 로그인 세션을 끝내요 */
+function clearSessions() {
+  const props = PropertiesService.getScriptProperties();
+  Object.keys(props.getProperties()).forEach(function (k) { if (k.indexOf('s_') === 0) props.deleteProperty(k); });
 }
 
-/* ---------- 행사 개요: 참석자 ---------- */
-function attendeeGroups() {
-  const exec = [], india = [], studios = [];
-  STUDIOS.forEach(g => {
-    if (g.category === "exec") exec.push(...g.people);
-    else if (g.category === "india") india.push(...g.people);
-    else if (g.people.length) studios.push(g);
-  });
-  return { exec, india, studios, studioCount: studios.reduce((n, g) => n + g.people.length, 0) };
-}
-function personChip(p) {
-  const name = el(LISTED(p) ? "button" : "span", "att-name" + (LISTED(p) ? " link-like" : ""), p.name);
-  if (LISTED(p)) { name.type = "button"; name.addEventListener("click", () => openSheet(p.id)); }
-  const li = el("li");
-  li.append(name, el("span", "att-role", p.short || p.role));
-  return li;
-}
-function renderAttendees() {
-  const G = attendeeGroups(), total = G.exec.length + G.india.length + G.studioCount;
-  const parts = [
-    { k: "크래프톤 경영진", v: G.exec.length },
-    { k: "크래프톤 인도 본부", v: G.india.length },
-    { k: "국내 스튜디오", v: G.studioCount, d: "대표 및 개발 리더" }
-  ].filter(x => x.v > 0);
-  const sum = $("#attSum"); sum.textContent = "";
-  const card = $("#attCard");
-  card.classList.toggle("plain", CONFIG.ATTENDEE_STYLE === "plain");
-  if (CONFIG.ATTENDEE_STYLE === "plain") {
-    const line = el("p", "att-break");
-    parts.forEach(x => line.append(el("span", null, x.d ? `${x.k} ${x.d} ${x.v}명` : `${x.k} ${x.v}명`)));
-    sum.append(line);
-  } else {
-    const row = el("div", "ov-row three-eq tight");
-    parts.forEach(x => {
-      const c = el("div", "sub-card");
-      c.append(el("p", "k", x.k), el("p", "v", `${x.v}명`));
-      if (x.d) c.append(el("p", "d", x.d));
-      row.append(c);
-    });
-    sum.append(row);
-  }
-  const list = $("#attList"); list.textContent = "";
-  const block = (title, people) => {
-    if (!people.length) return;
-    const g = el("div", "att-group");
-    g.append(el("p", "att-gname", `${title} ${people.length}명`));
-    const ul = el("ul", "att-people");
-    people.forEach(p => ul.append(personChip(p)));
-    g.append(ul); list.append(g);
-  };
-  block("크래프톤 경영진", G.exec);
-  block("크래프톤 인도 본부", G.india);
-  if (G.studios.length) {
-    const g = el("div", "att-group");
-    g.append(el("p", "att-gname", `국내 스튜디오 ${G.studioCount}명`));
-    const dl = el("dl", "att-studios");
-    G.studios.forEach(st => {
-      const row = el("div");
-      const dd = el("dd"); const ul = el("ul", "att-people"); st.people.forEach(p => ul.append(personChip(p))); dd.append(ul);
-      row.append(el("dt", null, st.name), dd);
-      dl.append(row);
-    });
-    g.append(dl); list.append(g);
-  }
-  list.append(el("p", "att-sum-total", `총 ${total}명`));
-}
-$("#attToggle").addEventListener("click", () => {
-  const list = $("#attList"), btn = $("#attToggle"), open = list.hidden;
-  list.hidden = !open;
-  btn.setAttribute("aria-expanded", open ? "true" : "false");
-  btn.firstChild.textContent = open ? "참석자 리스트 접기 " : "참석자 리스트 보기 ";
-});
-
-/* ---------- 2차 안내 ---------- */
-function renderAfter() {
-  const placeOk = filled(AFTER.place), moveOk = filled(AFTER.move);
-  const place = $("#afterPlace");
-  place.textContent = placeOk ? AFTER.place : "장소가 확정되면 안내해 드리겠습니다.";
-  place.classList.toggle("pending", !placeOk);
-  $("#afterAddr").textContent = filled(AFTER.address) ? AFTER.address : "";
-  if (placeOk) {
-    const q = encodeURIComponent(filled(AFTER.mapQuery) ? AFTER.mapQuery : AFTER.place);
-    $("#afterNaver").href = /^https:\/\/map\.naver\.com\//.test(AFTER.naverUrl || "") ? AFTER.naverUrl : "https://map.naver.com/p/search/" + q;
-    $("#afterKakao").href = "https://map.kakao.com/?q=" + q;
-    $("#afterMap").hidden = false;
-  }
-  const move = $("#afterMove");
-  move.textContent = moveOk ? AFTER.move : "장소와 함께 안내해 드리겠습니다.";
-  move.classList.toggle("pending", !moveOk);
-  $("#afterMoveNote").textContent = filled(AFTER.moveNote) ? AFTER.moveNote : "";
-  const notes = list(AFTER.notes), ul = $("#afterNotes");
-  ul.textContent = "";
-  notes.forEach(t => ul.append(el("li", null, t)));
-  $("#afterNotesCard").hidden = !notes.length;
+function doGet() {
+  return ContentService.createTextOutput('ok');
 }
 
-/* ---------- 좌석 ---------- */
-function renderTables() {
-  if (SEATS_FINAL) $("#draftTag").hidden = true;
-  const box = $("#tables"), seg = $("#phaseSeg");
-  seg.hidden = PHASES.length < 2;
-  PHASES.forEach((ph, pi) => {
-    if (PHASES.length > 1) {
-      const btn = el("button", "phase-btn");
-      btn.type = "button";
-      btn.dataset.phase = pi;
-      btn.append(el("span", "pl", ph.label), el("span", "pt", [ph.time, ph.desc].filter(Boolean).join(" · ")));
-      btn.addEventListener("click", () => showPhase(pi));
-      seg.append(btn);
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad_request' }); }
+  try {
+    switch (d.action) {
+      case 'requestCode': return out_(requestCode_(d));
+      case 'verify': return out_(verify_(d));
+      case 'password': return out_(password_(d));
     }
-    const phaseBox = el("div", "phase");
-    phaseBox.dataset.phase = pi;
-    (ph.tables || []).forEach(t => {
-      const wrap = el("div", "tblcard");
-      const head = el("div", "tblhead");
-      head.append(el("h3", null, t.key + " 테이블"));
-      const grid = el("div", "tbl");
-      grid.style.setProperty("--n", Math.max((t.side1 || []).length, (t.side2 || []).length, 1));
-      grid.setAttribute("role", "group");
-      grid.setAttribute("aria-label", `${ph.label ? ph.label + " " : ""}${t.key} 테이블 좌석`);
-      const board = el("div", "board", t.key + " 테이블");
-      board.setAttribute("aria-hidden", "true");
-      grid.append(board);
-      [t.side1, t.side2].forEach((side, si) => (side || []).forEach((id, i) => {
-        const no = si * (t.side1 || []).length + i + 1;
-        const p = id && PEOPLE[id];
-        const clickable = p && LISTED(p);
-        const b = el(clickable ? "button" : "div", "seat s" + (si + 1) + (p && !clickable ? " static" : ""));
-        b.style.setProperty("--i", i + 1);
-        if (p) {
-          b.dataset.id = id;
-          b.append(el("span", "nm", p.name), el("span", "st", p.seatOrg || p.studio), el("span", "rl", p.short || p.role));
-          if (clickable) {
-            b.type = "button";
-            b.setAttribute("aria-label", `${t.key} 테이블 ${no}번, ${p.name} 님, ${p.studio}`);
-            b.addEventListener("click", () => openSheet(id));
-          }
-        } else if (typeof id === "string" && id.startsWith("#")) {
-          b.classList.add("staff");
-          b.append(el("span", "nm", id.slice(1)));
-        } else {
-          b.classList.add("empty");
-          b.append(el("span", "no", `${t.key}-${no} 빈자리`));
-        }
-        grid.append(b);
-      }));
-      wrap.append(head, grid);
-      phaseBox.append(wrap);
+    const user = auth_(d.token);
+    if (!user) return out_({ ok: false, error: 'auth' });
+    switch (d.action) {
+      case 'boot': return out_({ ok: true, me: user.me, data: publicData_(), state: state_(user.email) });
+      case 'state': return out_({ ok: true, state: state_(user.email) });
+      case 'heart': return out_(heart_(user, d));
+      case 'comment': return out_(comment_(user, d));
+    }
+    return out_({ ok: false, error: 'bad_request' });
+  } catch (err) {
+    console.error(err);
+    return out_({ ok: false, error: 'server' });
+  }
+}
+
+function out_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- 사람·권한 ---------- */
+// { 메일: { id, name } }
+function directory_() {
+  const dir = {};
+  DATA.studios.forEach(function (g) {
+    g.people.forEach(function (p) {
+      const m = String(p.email || '').trim().toLowerCase();
+      if (m) dir[m] = { id: p.id, name: p.name };
     });
-    box.append(phaseBox);
   });
-  showPhase(PHASE, true);
+  Object.keys(SETTINGS.EXTRA_USERS).forEach(function (m) {
+    dir[m.trim().toLowerCase()] = { id: null, name: SETTINGS.EXTRA_USERS[m] };
+  });
+  return dir;
 }
-function showPhase(pi, quiet) {
-  PHASE = pi;
-  document.querySelectorAll(".phase").forEach(b => { b.hidden = Number(b.dataset.phase) !== pi; });
-  document.querySelectorAll(".phase-btn").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.phase) === pi ? "true" : "false"));
-  const id = $("#finder").value;
-  if (!quiet && id) findSeat(id, true);
-}
-
-function buildFinder() {
-  const sel = $("#finder");
-  Object.values(PEOPLE).filter(p => SEAT_OF[p.id] && Object.keys(SEAT_OF[p.id]).length)
-    .sort((a, b) => a.name.localeCompare(b.name, "ko"))
-    .forEach(p => { const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.name} (${p.studio})`; sel.append(o); });
-  sel.addEventListener("change", () => findSeat(sel.value));
-}
-function findSeat(id, noScroll) {
-  const out = $("#finderResult");
-  document.querySelectorAll(".seat.found").forEach(s => s.classList.remove("found"));
-  const p = PEOPLE[id];
-  if (!p || !SEAT_OF[id]) { out.textContent = ""; return; }
-  $("#finder").value = id;
-  document.querySelectorAll(`.seat[data-id="${id}"]`).forEach(s => s.classList.add("found"));
-  const who = ME && ME.id === id ? "내 자리는" : `${p.name} 님의 자리는`;
-  if (PHASES.length > 1) {
-    const parts = PHASES.map((ph, pi) => seatText(id, pi) ? `${ph.label} ${seatText(id, pi)}` : "").filter(Boolean);
-    out.textContent = `${who} ${parts.join(", ")}입니다.`;
-  } else {
-    out.textContent = `${who} ${seatText(id, 0)}입니다.`;
+// 이름 또는 메일 → { email } / { error }
+function resolve_(who) {
+  who = String(who || '').trim();
+  if (!who) return { error: 'empty' };
+  if (who.indexOf('@') >= 0) {
+    const email = who.toLowerCase();
+    if (!EMAIL_RE.test(email)) return { error: 'bad_email' };
+    if (!lookup_(email)) return { error: 'not_allowed' };
+    return { email: email };
   }
-  const s = document.querySelector(`.phase[data-phase="${PHASE}"] .seat[data-id="${id}"]`);
-  if (!noScroll && s && window.matchMedia("(max-width: 959px)").matches) s.scrollIntoView({ block: "center", behavior: "smooth" });
+  const key = who.replace(/\s+/g, '').replace(/님$/, '');
+  const dir = directory_();
+  const hits = Object.keys(dir).filter(function (m) { return String(dir[m].name).replace(/\s+/g, '') === key; });
+  if (!hits.length) return { error: 'not_found' };
+  if (hits.length > 1) return { error: 'ambiguous' };
+  return { email: hits[0] };
+}
+function mask_(email) {
+  const parts = email.split('@');
+  return parts[0].charAt(0) + '***@' + parts[1];
 }
 
-/* ---------- 하트 ---------- */
-function heartCount(id) { return Math.max(0, hearts[id] || 0); }
-function heartButton(id) {
-  const b = el("button", "heart");
-  b.type = "button";
-  b.dataset.heart = id;
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.4-9.6C1.4 7.6 3.6 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.3 0 5.5 3.1 4.3 6.4-1.9 5-9.4 9.6-9.4 9.6z"/></svg><span class="n"></span>';
-  b.addEventListener("click", () => toggleHeart(id));
-  paintHeart(b);
-  return b;
-}
-function paintHeart(b) {
-  const id = b.dataset.heart, on = mine.has(id), n = heartCount(id), p = PEOPLE[id];
-  b.setAttribute("aria-pressed", on ? "true" : "false");
-  b.querySelector(".n").textContent = n;
-  b.setAttribute("aria-label", `${p.name} 님에게 하트 ${on ? "취소" : "보내기"}, 현재 ${n}개`);
-}
-function paintAllHearts() { document.querySelectorAll("[data-heart]").forEach(paintHeart); }
-function setHeartLocal(id, on) {
-  if (on === mine.has(id)) return;
-  on ? mine.add(id) : mine.delete(id);
-  hearts[id] = Math.max(0, (hearts[id] || 0) + (on ? 1 : -1));
-}
-function toggleHeart(id) {
-  const on = !mine.has(id);
-  setHeartLocal(id, on);
-  document.querySelectorAll(`[data-heart="${id}"]`).forEach(b => {
-    paintHeart(b);
-    if (on) { b.classList.add("pop"); setTimeout(() => b.classList.remove("pop"), 220); }
-  });
-  api("heart", { person: id, on })
-    .then(r => { if (r && r.ok) applyState(r.state); })
-    .catch(() => { setHeartLocal(id, !on); paintAllHearts(); });
+function lookup_(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return null;
+  const hit = directory_()[email];
+  if (hit) return hit;
+  const domain = email.split('@')[1];
+  if (SETTINGS.ALLOWED_DOMAINS.map(function (x) { return x.toLowerCase(); }).indexOf(domain) >= 0) {
+    return { id: null, name: email.split('@')[0] };
+  }
+  return null;
 }
 
-/* ---------- 참석자 ---------- */
-function chipsOf(items, cls) {
-  const c = el("div", "chips");
-  items.forEach(t => c.append(el("span", cls, t)));
-  return c;
-}
-function renderPeople() {
-  const box = $("#groups");
-  STUDIOS.forEach(g => {
-    const shown = g.people.filter(LISTED);
-    if (!shown.length) return;
-    const sec = el("div", "group");
-    const gh = el("div", "group-head");
-    gh.append(el("h3", null, g.name));
-    if (filled(g.about)) gh.append(el("p", null, g.about));
-    const ul = el("ul", "people");
-    shown.forEach(p => {
-      const li = el("li", "person");
-      const top = el("div", "top");
-      const left = el("div");
-      const who = el("div", "who", p.name);
-      left.append(who, el("div", "role", p.role));
-      top.append(left, heartButton(p.id));
-      li.append(top);
-      li.append(el("p", "intro" + (filled(p.intro) ? "" : " pending"), filled(p.intro) ? p.intro : "소개를 준비하고 있습니다."));
-      const actions = el("div", "actions");
-      list(p.survey.type).forEach(t => actions.append(el("span", "kw", t)));
-      const more = el("button", "btn-soft", "프로필 보기");
-      more.type = "button";
-      more.addEventListener("click", () => openSheet(p.id));
-      actions.append(more);
-      li.append(actions);
-      ul.append(li);
+/* ---------- 인증 코드 ---------- */
+function requestCode_(d) {
+  const r = resolve_(d.who != null ? d.who : d.email);
+  if (r.error) return { ok: false, error: r.error };
+  const email = r.email;
+
+  const cache = CacheService.getScriptCache();
+  if (cache.get('cool_' + email)) return { ok: false, error: 'cooldown' };
+  const count = Number(cache.get('rate_' + email) || 0);
+  if (count >= 5) return { ok: false, error: 'rate' };
+
+  const code = ('000000' + Math.floor(Math.random() * 1000000)).slice(-6);
+  cache.put('code_' + email, JSON.stringify({ code: code, tries: 0 }), SETTINGS.CODE_MINUTES * 60);
+  cache.put('cool_' + email, '1', 50);
+  cache.put('rate_' + email, String(count + 1), 3600);
+
+  try {
+    MailApp.sendEmail({
+      to: email,
+      name: SETTINGS.EVENT_NAME,
+      subject: '[' + SETTINGS.EVENT_NAME + '] 이메일 인증',
+      body: SETTINGS.EVENT_TITLE + '\n\n' +
+            '이메일 인증 번호가 도착했습니다.\n' +
+            '아래의 인증번호를 사이트의 인증번호 입력창에 입력해 주시기 바랍니다.\n\n' +
+            '인증번호: ' + code + '\n\n' +
+            '인증번호는 ' + SETTINGS.CODE_MINUTES + '분 동안 유효합니다.\n' +
+            '문의 사항은 ' + SETTINGS.CONTACT + ' 님께 연락 주시기 바랍니다.',
+      htmlBody: mailHtml_(code)
     });
-    sec.append(gh, ul);
-    box.append(sec);
+  } catch (err) {
+    cache.remove('code_' + email);
+    cache.remove('cool_' + email);
+    return { ok: false, error: 'mail_failed' };
+  }
+  return { ok: true, masked: mask_(email) };
+}
+
+// 인증 메일 본문 (메일 프로그램 호환을 위해 표와 인라인 스타일로 작성)
+function mailHtml_(code) {
+  const f = "font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;";
+  return '' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:40px 16px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;' + f + 'color:#1F2024">' +
+      '<tr><td style="font-size:14px;font-weight:800;color:#F9423A;padding-bottom:36px">' + SETTINGS.EVENT_TITLE + '</td></tr>' +
+      '<tr><td style="font-size:30px;font-weight:800;letter-spacing:-0.5px;padding-bottom:18px;border-bottom:2px solid #1F2024">이메일 인증</td></tr>' +
+      '<tr><td style="padding:28px 0 6px;font-size:16px;font-weight:700">이메일 인증 번호가 도착했습니다.</td></tr>' +
+      '<tr><td style="font-size:15px;line-height:1.6;color:#3A3D44">아래의 인증번호를 사이트의 인증번호 입력창에 입력해 주시기 바랍니다.</td></tr>' +
+      '<tr><td style="padding-top:28px">' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E6E3E0;border-collapse:collapse">' +
+          '<tr><td colspan="2" style="background:#F4F2F0;padding:16px 20px;font-size:15px;font-weight:700">이메일 인증</td></tr>' +
+          '<tr><td width="120" style="padding:18px 20px;font-size:15px;font-weight:700;border-top:1px solid #E6E3E0">인증번호</td>' +
+              '<td style="padding:18px 20px;font-size:22px;font-weight:800;letter-spacing:4px;color:#1F2024;border-top:1px solid #E6E3E0">' + code + '</td></tr>' +
+        '</table>' +
+      '</td></tr>' +
+      '<tr><td style="padding-top:14px;font-size:13px;color:#8B807E">인증번호는 ' + SETTINGS.CODE_MINUTES + '분 동안 유효합니다.</td></tr>' +
+      '<tr><td style="padding-top:40px"><div style="border-top:1px solid #E6E3E0;padding-top:16px;font-size:13px;line-height:1.6;color:#8B807E">' +
+        '문의 사항은 ' + SETTINGS.CONTACT + ' 님께 연락 주시기 바랍니다.</div></td></tr>' +
+    '</table></td></tr></table>';
+}
+
+function verify_(d) {
+  const r = resolve_(d.who != null ? d.who : d.email);
+  if (r.error) return { ok: false, error: r.error };
+  const email = r.email;
+  const input = String(d.code || '').replace(/\D/g, '');
+  const cache = CacheService.getScriptCache();
+  const raw = cache.get('code_' + email);
+  if (!raw) return { ok: false, error: 'expired' };
+  const c = JSON.parse(raw);
+  if (input !== c.code) {
+    c.tries += 1;
+    if (c.tries >= 5) { cache.remove('code_' + email); return { ok: false, error: 'too_many' }; }
+    cache.put('code_' + email, JSON.stringify(c), SETTINGS.CODE_MINUTES * 60);
+    return { ok: false, error: 'wrong' };
+  }
+  cache.remove('code_' + email);
+  return { ok: true, token: createSession_(email) };
+}
+
+function createSession_(email) {
+  const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  const props = PropertiesService.getScriptProperties();
+  cleanupSessions_(props);
+  props.setProperty('s_' + token, JSON.stringify({ email: email, exp: Date.now() + SETTINGS.SESSION_DAYS * 86400000 }));
+  return token;
+}
+
+/* ---------- 비밀번호 로그인 ---------- */
+function password_(d) {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('pw_lock')) return { ok: false, error: 'locked' };
+  const input = String(d.password || '').trim();
+  if (!input) return { ok: false, error: 'wrong_pw' };
+  let email = null;
+  Object.keys(SETTINGS.PASSWORD_USERS).forEach(function (m) {
+    const pw = String(SETTINGS.PASSWORD_USERS[m] || '');
+    if (pw && pw.length >= 6 && safeEqual_(pw, input)) email = m.trim().toLowerCase();
+  });
+  if (!email || !lookup_(email)) {
+    const fails = Number(cache.get('pw_fail') || 0) + 1;
+    cache.put('pw_fail', String(fails), 900);
+    if (fails >= 10) { cache.put('pw_lock', '1', 900); cache.remove('pw_fail'); }
+    Utilities.sleep(400);
+    return { ok: false, error: 'wrong_pw' };
+  }
+  return { ok: true, token: createSession_(email) };
+}
+function safeEqual_(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function cleanupSessions_(props) {
+  const all = props.getProperties(), now = Date.now();
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('s_') !== 0) return;
+    try { if (JSON.parse(all[k]).exp < now) props.deleteProperty(k); } catch (err) { props.deleteProperty(k); }
   });
 }
 
-/* ---------- 프로필 시트 ---------- */
-const sheet = $("#sheet");
-function splitSub(s) {
-  s = String(s).trim();
-  let m = s.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
-  if (m && !/\d{4}/.test(m[2]) && /시간|승|년|회/.test(m[2])) return [m[1], m[2]];
-  m = s.match(/^([^,]+),\s*(.+)$/);
-  if (m) return [m[1], m[2]];
-  return [s, ""];
+// 토큰 확인 → { email, me } 또는 null (등록 목록에서 빠지면 바로 접속이 막혀요)
+function auth_(token) {
+  if (!token || !/^[a-f0-9]{64}$/.test(String(token))) return null;
+  const raw = PropertiesService.getScriptProperties().getProperty('s_' + token);
+  if (!raw) return null;
+  const s = JSON.parse(raw);
+  if (s.exp < Date.now()) return null;
+  const me = lookup_(s.email);
+  if (!me) return null;
+  return { email: s.email, me: me };
 }
-function fact(label, lines, sub, extra, cls) {
-  const f = el("div", "fact" + (cls ? " " + cls : ""));
-  f.append(el("p", "label mute", label));
-  const v = el("div", "v");
-  lines.forEach(t => v.append(el("div", null, t)));
-  if (extra) { const row = el("div", "fav"); row.append(v, extra); f.append(row); } else f.append(v);
-  if (filled(sub)) f.append(el("div", "s", sub));
-  return f;
+
+/* ---------- 데이터 ---------- */
+function publicData_() {
+  const copy = JSON.parse(JSON.stringify(DATA));
+  copy.studios.forEach(function (g) { g.people.forEach(function (p) { delete p.email; }); });
+  return copy;
 }
-let currentId = null;
-function openSheet(id) {
-  if (!PEOPLE[id] || !LISTED(PEOPLE[id])) return;
-  currentId = id;
-  const p = PEOPLE[id], g = STUDIO_OF[p.studio], sv = p.survey;
-  const nm = $("#pName"); nm.textContent = p.name;
-  $("#pRole").textContent = p.role;
-  $("#pOrg").textContent = p.studio;
-  $("#pAbout").textContent = g && filled(g.about) ? g.about : "";
-  const proj = $("#pProj"); proj.textContent = "";
-  if (filled(p.projects)) { proj.append(el("b", null, "주요 게임 및 프로젝트"), document.createTextNode(p.projects)); }
-  const intro = $("#pIntro");
-  intro.textContent = filled(p.intro) ? p.intro : "소개를 준비하고 있습니다.";
-  intro.style.color = filled(p.intro) ? "" : "var(--muted)";
-  intro.classList.toggle("long", filled(p.intro) && p.intro.length > 60);
-  const types = $("#pType"); types.textContent = "";
-  list(sv.type).forEach(t => types.append(el("span", "kw", t)));
-  const hs = $("#pHeart"); hs.textContent = ""; hs.append(heartButton(id));
 
-  const facts = $("#pFacts"); facts.textContent = "";
-  if (filled(p.interests)) facts.append(fact("관심사", [p.interests], "", null, "prose"));
-  if (filled(sv.best)) facts.append(fact("Q1. 최고의 게임", list(sv.best)));
-  if (filled(sv.longest)) { const [a, b] = splitSub(sv.longest); facts.append(fact("Q2. 가장 오래 플레이한 게임", [a], b)); }
-  if (filled(sv.element)) facts.append(fact("Q3. 좋아하는 게임 요소", list(sv.element)));
-  if (filled(sv.type)) facts.append(fact("Q4. 게이머 유형", list(sv.type)));
-  if (filled(sv.character)) facts.append(fact("Q5. 최애, 추구미 캐릭터", [sv.character], sv.characterWhy));
-  if (!facts.childNodes.length) facts.append(el("p", "pending-note", "게임 취향 설문 응답을 준비하고 있습니다."));
+function getSheet_(name, header) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(header); sh.setFrozenRows(1); }
+  return sh;
+}
+function safeCell_(v) {
+  const s = String(v == null ? '' : v);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+function validTarget_(id) {
+  if (!ID_RE.test(String(id || ''))) return false;
+  return DATA.studios.some(function (g) { return g.people.some(function (p) { return p.id === id && p.listed !== false; }); });
+}
 
-  const common = $("#pCommon"); common.textContent = "";
-  const top = commonWith(id);
-  if (!top.length) common.append(el("p", "none", "설문 응답이 모이면 공통점이 많은 분을 보여 드립니다."));
-  top.forEach((x, i) => {
-    const b = el("button", "leader");
-    b.type = "button";
-    b.append(el("span", "rank", "TOP " + (i + 1)));
-    const ln = el("div", "ln", x.p.name);
-    b.append(ln, el("div", "lo", x.p.studio));
-    const chips = el("div", "chips");
-    x.shared.slice(0, 5).forEach(([cls, t]) => chips.append(el("span", cls, t)));
-    b.append(chips);
-    b.setAttribute("aria-label", `${x.p.name} 님 프로필 보기, 공통점 ${x.shared.map(s => s[1]).join(", ")}`);
-    b.addEventListener("click", () => openSheet(x.p.id));
-    common.append(b);
+function heart_(user, d) {
+  if (!validTarget_(d.person)) return { ok: false, error: 'bad_request' };
+  withLock_(function () {
+    getSheet_(HEARTS, HEART_HEADER).appendRow([new Date(), user.email, d.person, d.on ? 1 : 0]);
+    CacheService.getScriptCache().remove('latest');
   });
-
-  if (!sheet.open) {
-    if (typeof sheet.showModal === "function") sheet.showModal(); else sheet.setAttribute("open", "");
-    document.documentElement.style.overflow = "hidden";
-  }
-  const sc = $("#sheetScroll");
-  sc.scrollTop = 0;
-}
-function closeSheet() { if (sheet.close) sheet.close(); else { sheet.removeAttribute("open"); onSheetClosed(); } }
-function onSheetClosed() { document.documentElement.style.overflow = ""; currentId = null; }
-sheet.addEventListener("close", onSheetClosed);
-$("#sheetClose").addEventListener("click", closeSheet);
-sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
-
-/* ---------- 서버 통신 ---------- */
-async function api(action, payload = {}) {
-  const body = { action, token: TOKEN, ...payload };
-  let data;
-  if (window.__DINNER_MOCK__) data = await window.__DINNER_MOCK__(body);
-  else {
-    if (!/^https:\/\/script\.google\.com\//.test(CONFIG.SCRIPT_URL)) throw Object.assign(new Error("no_url"), { code: "no_url" });
-    let res;
-    try { res = await fetch(CONFIG.SCRIPT_URL, { method: "POST", body: JSON.stringify(body) }); }
-    catch (e) { throw Object.assign(new Error("network"), { code: "network" }); }
-    try { data = await res.json(); } catch (e) { throw Object.assign(new Error("server"), { code: "server" }); }
-  }
-  if (data && data.error === "auth" && action !== "requestCode" && action !== "verify") {
-    signOut("로그인이 만료되었습니다. 다시 로그인해 주십시오.");
-    throw Object.assign(new Error("auth"), { code: "auth" });
-  }
-  return data;
+  return { ok: true, state: state_(user.email) };
 }
 
-function applyState(st) {
-  if (!st) return;
-  hearts = st.hearts || {};
-  mine = new Set(Array.isArray(st.mine) ? st.mine : []);
-  paintAllHearts();
+function comment_(user, d) {
+  const msg = String(d.msg || '').trim().slice(0, 300);
+  if (!msg || !validTarget_(d.to)) return { ok: false, error: 'bad_request' };
+  withLock_(function () {
+    getSheet_(COMMENTS, COMMENT_HEADER).appendRow([new Date(), d.to, safeCell_(user.me.name), safeCell_(msg), '', user.email]);
+    CacheService.getScriptCache().remove('comments');
+  });
+  return { ok: true, state: state_(user.email) };
 }
 
-let loading = false;
-async function refresh() {
-  if (loading || !TOKEN) return;
-  loading = true;
-  try {
-    const r = await api("state");
-    if (r && r.ok) applyState(r.state);
-  } catch (e) {
-    /* 다음 주기에 다시 시도해요 */
-  } finally { loading = false; }
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw new Error('busy');
+  try { fn(); } finally { lock.releaseLock(); }
 }
 
-/* ---------- 로그인 ---------- */
-const GATE_MSG = {
-  empty: "성함을 입력해 주십시오.",
-  not_found: "등록된 참석자 성함이 아닙니다. 성함을 다시 확인하시거나 회사 메일 주소로 입력해 주십시오.",
-  ambiguous: "같은 성함이 여러 분 등록되어 있습니다. 회사 메일 주소로 입력해 주십시오.",
-  not_allowed: "등록된 참석자 메일이 아닙니다. 메일 주소를 확인하시거나 송지아 님께 문의해 주십시오.",
-  cooldown: "방금 인증 코드를 보내 드렸습니다. 1분 뒤에 다시 시도해 주십시오.",
-  rate: "인증 코드 요청이 많아 잠시 제한되었습니다. 잠시 후 다시 시도해 주십시오.",
-  wrong: "인증 코드가 일치하지 않습니다. 메일에 적힌 6자리를 다시 확인해 주십시오.",
-  wrong_pw: "비밀번호가 일치하지 않습니다. 다시 확인해 주십시오.",
-  locked: "비밀번호 입력 오류가 반복되어 잠시 잠겼습니다. 15분 뒤에 다시 시도하시거나 성함으로 로그인해 주십시오.",
-  expired: "인증 코드가 만료되었습니다. 코드를 다시 받아 주십시오.",
-  too_many: "입력 가능 횟수를 초과했습니다. 코드를 다시 받아 주십시오.",
-  mail_failed: "메일을 보내지 못했습니다. 잠시 후 다시 시도하시거나 송지아 님께 문의해 주십시오.",
-  bad_email: "메일 주소 형식을 확인해 주십시오.",
-  no_url: "아직 서버가 연결되지 않았습니다. index.html의 SCRIPT_URL을 설정해 주십시오.",
-  network: "연결하지 못했습니다. 네트워크를 확인하신 뒤 다시 시도해 주십시오.",
-  server: "서버 응답을 확인하지 못했습니다. 잠시 후 다시 시도해 주십시오."
-};
-const gate = $("#gate"), app = $("#app"), gMsg = $("#gMsg");
-let gateWho = "";
-function gateError(code) { gMsg.textContent = GATE_MSG[code] || GATE_MSG.server; gMsg.classList.add("err"); }
-function gateInfo(text) { gMsg.textContent = text; gMsg.classList.remove("err"); }
-function showGate(msg) {
-  $("#loading").hidden = true; app.hidden = true; gate.hidden = false;
-  showStep("name");
-  if (msg) gateInfo(msg);
-  $("#gEmail").value = store("dinner-who", "");
-}
-function signOut(msg) {
-  TOKEN = null; drop("dinner-token");
-  if (msg) save("dinner-gate-msg", msg);
-  location.reload();
-}
-function showStep(step) {
-  $("#gEmailForm").hidden = step !== "name";
-  $("#gCodeForm").hidden = step !== "code";
-  $("#gPwForm").hidden = step !== "pw";
-}
-async function passwordLogin() {
-  const password = $("#gPw").value.trim();
-  if (!password) { gateError("wrong_pw"); return; }
-  const btn = $("#gPwBtn"); btn.disabled = true; gateInfo("확인하고 있습니다…");
-  try {
-    const r = await api("password", { password });
-    if (!r || !r.ok || !r.token) { gateError(r && r.error); return; }
-    save("dinner-token", r.token);
-    location.reload();
-  } catch (e) { gateError(e.code); }
-  finally { btn.disabled = false; }
-}
-async function requestCode() {
-  const who = $("#gEmail").value.trim();
-  if (!who) { gateError("empty"); return; }
-  if (who.includes("@") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(who)) { gateError("bad_email"); return; }
-  const btn = $("#gEmailBtn"); btn.disabled = true; gateInfo("인증 코드를 보내고 있습니다…");
-  try {
-    const r = await api("requestCode", { who });
-    if (!r || !r.ok) { gateError(r && r.error); return; }
-    gateWho = who; save("dinner-who", who);
-    $("#gSent").textContent = `${r.masked || "등록된 회사 메일"} 주소로 인증 코드를 보내 드렸습니다. 메일이 보이지 않으면 스팸함도 확인해 주시기 바랍니다.`;
-    showStep("code"); gateInfo("");
-    $("#gCode").value = ""; $("#gCode").focus();
-  } catch (e) { gateError(e.code); }
-  finally { btn.disabled = false; }
-}
-async function verifyCode() {
-  const code = $("#gCode").value.replace(/\D/g, "");
-  if (code.length !== 6) { gateError("wrong"); return; }
-  const btn = $("#gCodeBtn"); btn.disabled = true; gateInfo("확인하고 있습니다…");
-  try {
-    const r = await api("verify", { who: gateWho, code });
-    if (!r || !r.ok || !r.token) { gateError(r && r.error); return; }
-    save("dinner-token", r.token);
-    location.reload();
-  } catch (e) { gateError(e.code); }
-  finally { btn.disabled = false; }
-}
-$("#gEmailForm").addEventListener("submit", e => { e.preventDefault(); requestCode(); });
-$("#gCodeForm").addEventListener("submit", e => { e.preventDefault(); verifyCode(); });
-$("#gBack").addEventListener("click", () => { showStep("name"); gateInfo(""); $("#gEmail").focus(); });
-$("#gPwForm").addEventListener("submit", e => { e.preventDefault(); passwordLogin(); });
-$("#gToPw").addEventListener("click", () => { showStep("pw"); gateInfo(""); $("#gPw").focus(); });
-$("#gToName").addEventListener("click", () => { showStep("name"); gateInfo(""); $("#gEmail").focus(); });
-$("#gResend").addEventListener("click", () => { $("#gEmail").value = gateWho; requestCode(); });
-$("#logout").addEventListener("click", () => signOut());
-
-/* ---------- 탭 하이라이트 ---------- */
-function setupTabs() {
-  const links = [...document.querySelectorAll(".tabs a")];
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (en.isIntersecting) links.forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id ? "true" : "false"));
-    });
-  }, { rootMargin: "-40% 0px -55% 0px" });
-  links.forEach(a => { const s = document.getElementById(a.getAttribute("href").slice(1)); if (s) io.observe(s); });
+function state_(email) {
+  const latest = latestHearts_();
+  const hearts = {}, mine = [];
+  Object.keys(latest).forEach(function (k) {
+    if (!latest[k]) return;
+    const i = k.lastIndexOf('|'), who = k.slice(0, i), person = k.slice(i + 1);
+    hearts[person] = (hearts[person] || 0) + 1;
+    if (who === email) mine.push(person);
+  });
+  return { hearts: hearts, mine: mine, comments: comments_() };
 }
 
-/* ---------- 시작 ---------- */
-async function start() {
-  const note = store("dinner-gate-msg", "");
-  if (note) drop("dinner-gate-msg");
-  if (!TOKEN) { showGate(note); return; }
-  let r;
-  try { r = await api("boot"); }
-  catch (e) { if (e.code !== "auth") showGate(GATE_MSG[e.code] || GATE_MSG.server); return; }
-  if (!r || !r.ok) { showGate(); return; }
-  ME = r.me || null;
-  initData(r.data || {});
-  renderAfter();
-  renderTables();
-  buildFinder();
-  renderPeople();
-  renderAttendees();
-  applyState(r.state);
-  $("#meLine").textContent = ME && ME.name ? `${ME.name} 님으로 로그인되었습니다.` : "";
-  $("#loading").hidden = true; gate.hidden = true; app.hidden = false;
-  setupTabs();
-  if (ME && ME.id && SEAT_OF[ME.id]) findSeat(ME.id, true);
-  setInterval(() => { if (document.visibilityState === "visible") refresh(); }, CONFIG.POLL_MS);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+// { "사용자|대상": true/false } — 사람마다 대상별 마지막 상태
+function latestHearts_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('latest');
+  if (hit) return JSON.parse(hit);
+  const sh = getSheet_(HEARTS, HEART_HEADER);
+  const n = sh.getLastRow() - 1;
+  const rows = n > 0 ? sh.getRange(2, 1, n, 4).getValues() : [];
+  const latest = {};
+  rows.forEach(function (r) { if (r[1] && r[2]) latest[String(r[1]).toLowerCase() + '|' + r[2]] = Number(r[3]) === 1; });
+  try { cache.put('latest', JSON.stringify(latest), CACHE_SEC); } catch (err) {}
+  return latest;
 }
-start();
-</script>
-</body>
-</html>
+
+function comments_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('comments');
+  if (hit) return JSON.parse(hit);
+  const sh = getSheet_(COMMENTS, COMMENT_HEADER);
+  const n = sh.getLastRow() - 1;
+  const rows = n > 0 ? sh.getRange(2, 1, n, 5).getValues() : [];
+  const list = rows
+    .filter(function (r) { return r[1] && String(r[3]).trim() && !String(r[4]).trim(); })
+    .map(function (r) {
+      return { t: r[0] instanceof Date ? r[0].toISOString() : String(r[0]), to: String(r[1]), name: String(r[2]), msg: String(r[3]) };
+    })
+    .reverse()
+    .slice(0, 1500);
+  try { cache.put('comments', JSON.stringify(list), CACHE_SEC); } catch (err) {}
+  return list;
+}
