@@ -179,8 +179,18 @@ section{padding:60px 0 56px}
 .phase-head span{color:var(--warm); font-size:15px}
 /* 전반부 위, 후반부 아래. 각 배치 안에서 A·B 테이블은 나란히 */
 .tables.halves{grid-template-columns:minmax(0,1fr); gap:22px}
-.tables.halves .phase{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start}
-.tables.halves .phase-head{grid-column:1 / -1; flex-direction:row; gap:8px; align-items:baseline; margin:0 2px}
+.tables.halves .phase{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start;
+  background:var(--surface); border:1px solid var(--card-line); border-top:5px solid var(--ink); border-radius:22px; padding:14px 10px 12px; box-shadow:var(--shadow)}
+.tables.halves .phase.p1{border-top-color:var(--accent)}
+.tables.halves .phase .tblcard{background:var(--panel); box-shadow:none}
+.tables.halves .phase-head{grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; gap:4px 8px; align-items:center; margin:0 2px 2px}
+.ph-badge{display:none}
+.tables.halves .ph-time{font-size:16px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums}
+.tables.halves .phase.p1 .ph-time{color:var(--accent-deep)}
+.tables.halves .ph-desc{font-size:12px; color:var(--warm)}
+.legend .phase-note{margin-left:auto; text-align:right; font-size:13px; color:var(--warm)}
+.legend .phase-note[hidden]{display:none}
+@media (max-width:759px){ .legend{gap:6px 10px; font-size:12px; margin-left:2px; margin-right:2px} .legend .phase-note{font-size:12px; letter-spacing:-.01em} }
 .tables.halves .phase-head h3{font-size:17px}
 .tables.halves .phase-head span{font-size:12px}
 .tables.halves .tblcard{padding:10px 8px 10px; border-radius:16px; box-shadow:4px 4px 12px rgba(232,225,220,.6)}
@@ -194,7 +204,10 @@ section{padding:60px 0 56px}
 .tables.halves .seat.staff .nm{font-size:11px; line-height:1.2}
 @media (min-width:760px){
   .tables.halves{gap:28px; width:min(1600px, calc(100vw - 40px)); position:relative; left:50%; transform:translateX(-50%)}
-  .tables.halves .phase{gap:16px}
+  .tables.halves .phase{gap:16px; padding:20px 18px 18px; border-radius:26px}
+  .tables.halves + .legend{width:min(1600px, calc(100vw - 40px)); position:relative; left:50%; transform:translateX(-50%); margin-left:0; margin-right:0; padding:0 8px}
+  .tables.halves .ph-time{font-size:20px}
+  .tables.halves .ph-desc{font-size:14px}
   .tables.halves .phase-head h3{font-size:22px}
   .tables.halves .phase-head span{font-size:14px}
   .tables.halves .tblcard{padding:14px 12px}
@@ -249,7 +262,7 @@ section{padding:60px 0 56px}
   .seat{grid-row:1; grid-column:var(--i)}
   .seat.s2{grid-row:3; grid-column:var(--i)}
 }
-.legend{display:flex; flex-wrap:wrap; gap:18px; margin:20px 4px 0; font-size:13px; color:var(--warm)}
+.legend{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 18px; margin:20px 4px 0; font-size:13px; color:var(--warm)}
 .legend i{display:inline-block; width:14px; height:14px; border-radius:5px; vertical-align:-2px; margin-right:6px}
 .legend .f{background:var(--accent)}
 .draft{display:inline-block; font-size:13px; font-weight:700; color:var(--accent-deep); background:var(--tint); border:1px solid var(--tint-line); border-radius:999px; padding:2px 10px; margin-left:10px; vertical-align:6px; letter-spacing:0}
@@ -527,6 +540,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
     <div class="tables" id="tables"></div>
     <div class="legend">
       <span><i class="f"></i>찾은 자리</span>
+      <span class="phase-note" id="phaseNote" hidden>※ 시간은 코스 진행에 따라 조정될 수 있습니다.</span>
     </div>
   </section>
 
@@ -798,13 +812,17 @@ function renderTables() {
   const box = $("#tables");
   $("#phaseSeg").hidden = true;
   box.classList.toggle("halves", PHASES.length > 1);
+  $("#phaseNote").hidden = !PHASES.some(ph => ph.time);
   PHASES.forEach((ph, pi) => {
-    const phaseBox = el("div", "phase");
+    const phaseBox = el("div", "phase p" + pi);
     phaseBox.dataset.phase = pi;
     if (PHASES.length > 1) {
       const ph2 = el("div", "phase-head");
-      ph2.append(el("h3", null, `${ph.label} 배치`));
-      if (ph.desc) ph2.append(el("span", null, ph.desc));
+      ph2.append(el("span", "ph-badge", ph.label));
+      const title = el("h3", null, `${ph.label} 배치`);
+      ph2.append(title);
+      if (ph.time) ph2.append(el("span", "ph-time", ph.time));
+      if (ph.desc) ph2.append(el("span", "ph-desc", ph.desc));
       phaseBox.append(ph2);
     }
     (ph.tables || []).forEach(t => {
