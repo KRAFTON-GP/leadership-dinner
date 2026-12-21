@@ -290,7 +290,8 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 .pbody{margin:0; font-size:16px; line-height:1.65; word-break:keep-all}
 .pbody.ai{font-weight:600}
 .quote.long{font-size:16px; font-weight:600; line-height:1.65; letter-spacing:-.01em}
-.pmeta{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
+.heart-by{font-size:14px; color:var(--sub); word-break:keep-all}
+.pmeta{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
 .seat-chip{font-size:14px; font-weight:700; color:var(--accent-deep); background:var(--tint); border:1px solid var(--tint-line); border-radius:11px; padding:6px 12px}
 .facts-panel{background:var(--panel); border-radius:26px; box-shadow:var(--shadow-panel); padding:8px 24px}
 .facts{display:grid; grid-template-columns:1fr}
@@ -534,7 +535,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
             <p class="pbody ai" id="pAI"></p>
           </div>
         </div>
-        <div class="pmeta"><span id="pHeart"></span></div>
+        <div class="pmeta"><span id="pHeart"></span><span class="heart-by" id="pHeartBy"></span></div>
       </div>
       <div class="facts-panel"><div class="facts" id="pFacts"></div></div>
     </div>
@@ -577,6 +578,7 @@ let TOKEN = store("dinner-token", null);
 let ME = null;                 // { id, name } — 로그인한 사람
 let hearts = {};               // id -> 하트 수
 let mine = new Set();          // 내가 하트를 누른 id
+let heartBy = {};              // id -> 하트를 누른 사람 이름 목록
 
 function initData(d) {
   STUDIOS = d.studios || []; AFTER = d.after || {}; SEATS_FINAL = !!d.seatsFinal;
@@ -860,6 +862,16 @@ function setHeartLocal(id, on) {
   if (on === mine.has(id)) return;
   on ? mine.add(id) : mine.delete(id);
   hearts[id] = Math.max(0, (hearts[id] || 0) + (on ? 1 : -1));
+  if (ME && ME.name) {
+    const list = (heartBy[id] || []).filter(n => n !== ME.name);
+    if (on) list.push(ME.name);
+    heartBy[id] = list;
+  }
+  if (currentId === id && sheet.open) paintHeartBy(id);
+}
+function paintHeartBy(id) {
+  const box = $("#pHeartBy"), names = heartBy[id] || [];
+  box.textContent = names.length ? `${names.join(", ")} 님이 하트를 보냈습니다.` : "";
 }
 function toggleHeart(id) {
   const on = !mine.has(id);
@@ -953,6 +965,7 @@ function openSheet(id) {
   const types = $("#pType"); types.textContent = "";
   list(sv.type).forEach(t => types.append(el("span", "kw", t)));
   const hs = $("#pHeart"); hs.textContent = ""; hs.append(heartButton(id));
+  paintHeartBy(id);
 
   const facts = $("#pFacts"); facts.textContent = "";
   if (filled(p.interests)) facts.append(fact("관심사", [p.interests], "", null, "prose"));
@@ -1016,7 +1029,9 @@ function applyState(st) {
   if (!st) return;
   hearts = st.hearts || {};
   mine = new Set(Array.isArray(st.mine) ? st.mine : []);
+  heartBy = st.by || {};
   paintAllHearts();
+  if (currentId && sheet.open) paintHeartBy(currentId);
 }
 
 let loading = false;
