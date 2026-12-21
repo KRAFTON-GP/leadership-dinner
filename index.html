@@ -121,6 +121,7 @@ section{padding:60px 0 56px}
 .group-top{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 18px}
 .group-top h3{display:flex; align-items:center; gap:12px; margin:0; font-size:clamp(22px, 4vw, 30px); font-weight:800; letter-spacing:-.02em}
 .badge{display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:var(--bg); font-size:13px; font-weight:800; border-radius:999px; padding:4px 11px; letter-spacing:0}
+.g-time{font-size:.68em; font-weight:800; color:var(--accent-deep); letter-spacing:0; font-variant-numeric:tabular-nums}
 .more{font-size:14px; font-weight:700; color:var(--accent-deep); text-underline-offset:3px}
 .course{list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px 0; margin:14px 0 0; padding:0}
 .course li{display:inline-flex; align-items:center}
@@ -452,7 +453,6 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
       <div class="card tinted">
         <p class="label">일시</p>
         <p class="big">12월 23일(수) 오후 7시</p>
-        <p class="small">1차 저녁 만찬은 오후 8시 40분까지 진행됩니다.</p>
       </div>
       <div class="card">
         <p class="label">나눌 이야기</p>
@@ -472,7 +472,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 
     <div class="card group">
       <div class="group-top">
-        <h3><span class="badge">1차</span>저녁 만찬</h3>
+        <h3><span class="badge">1차</span>저녁 만찬<span class="g-time">19:00~</span></h3>
         <a class="more" href="#seats">저녁 만찬 좌석배치 보기 →</a>
       </div>
       <div class="ov-row place">
@@ -502,7 +502,7 @@ dialog::backdrop{background:rgba(31,32,36,.42)}
 
     <div class="card group" id="after">
       <div class="group-top">
-        <h3><span class="badge">2차</span>자유 교류</h3>
+        <h3><span class="badge">2차</span>자유 교류<span class="g-time">21:00~</span></h3>
       </div>
       <div class="ov-row three">
         <div class="sub-card">
