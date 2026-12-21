@@ -177,18 +177,44 @@ section{padding:60px 0 56px}
 .phase-head{display:flex; align-items:baseline; gap:10px; margin:0 4px}
 .phase-head h3{margin:0; font-size:24px; font-weight:800; letter-spacing:-.02em}
 .phase-head span{color:var(--warm); font-size:15px}
-.tables.halves{gap:40px}
+/* 전반부·후반부를 항상 나란히: 좁은 화면에서는 성함만 보여 한 화면에 들어오게 */
+.tables.halves{grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start}
+.tables.halves .phase{gap:10px}
+.tables.halves .phase-head{flex-direction:column; gap:0; margin:0 2px}
+.tables.halves .phase-head h3{font-size:17px}
+.tables.halves .phase-head span{font-size:12px}
+.tables.halves .tblcard{padding:10px 8px 10px; border-radius:16px; box-shadow:4px 4px 12px rgba(232,225,220,.6)}
+.tables.halves .tblhead{margin:0 2px 8px}
+.tables.halves .tblhead h3{font-size:15px}
+.tables.halves .tbl{grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr); gap:4px}
+.tables.halves .board{font-size:0; border-radius:8px}
+.tables.halves .seat{min-height:32px; padding:5px 2px; border-radius:8px; align-items:center; text-align:center; box-shadow:none}
+.tables.halves .seat .nm{font-size:13px}
+.tables.halves .seat .st,.tables.halves .seat .rl{display:none}
+.tables.halves .seat.staff .nm{font-size:11px; line-height:1.2}
+@media (min-width:760px){
+  .tables.halves{gap:20px; width:min(1600px, calc(100vw - 40px)); position:relative; left:50%; transform:translateX(-50%)}
+  .tables.halves .phase-head{flex-direction:row; gap:10px; align-items:baseline}
+  .tables.halves .phase-head h3{font-size:22px}
+  .tables.halves .phase-head span{font-size:14px}
+  .tables.halves .tblcard{padding:14px 12px}
+  .tables.halves .tbl{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr); gap:6px}
+  .tables.halves .seat{min-height:38px}
+  .tables.halves .seat .nm{font-size:14px}
+}
+@media (min-width:960px){
+  .tables.halves .tbl{grid-template-columns:repeat(var(--n, 7), minmax(0,1fr)); grid-template-rows:auto 22px auto; gap:5px}
+  .tables.halves .board{font-size:11px}
+}
 @media (min-width:1280px){
-  .tables.halves{grid-template-columns:1fr 1fr; gap:20px; width:min(1600px, calc(100vw - 40px)); position:relative; left:50%; transform:translateX(-50%)}
   .tables.halves .tblcard{padding:16px 12px 14px; border-radius:20px}
   .tables.halves .tblhead{margin:0 4px 10px}
   .tables.halves .tblhead h3{font-size:18px}
   .tables.halves .tbl{gap:5px; grid-template-rows:auto 26px auto}
-  .tables.halves .seat{padding:7px 6px; min-height:62px; border-radius:10px; box-shadow:2px 2px 6px rgba(226,222,219,.5)}
-  .tables.halves .seat .nm{font-size:14px}
-  .tables.halves .seat .st{font-size:10.5px; overflow-wrap:normal}
-  .tables.halves .seat .rl{font-size:10px; overflow-wrap:normal}
-  .tables.halves .board{font-size:11px}
+  .tables.halves .seat{padding:7px 6px; min-height:62px; border-radius:10px; align-items:flex-start; text-align:left; box-shadow:2px 2px 6px rgba(226,222,219,.5)}
+  .tables.halves .seat .st{display:block; font-size:10.5px; overflow-wrap:normal}
+  .tables.halves .seat .rl{display:block; font-size:10px; overflow-wrap:normal}
+  .tables.halves .seat.staff .nm{font-size:13px}
 }
 .phase-seg{display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--panel); border:1px solid var(--card-line); border-radius:18px; padding:5px; margin:0 0 20px; max-width:640px}
 .phase-btn{border:0; background:transparent; color:var(--sub); border-radius:14px; padding:10px 12px; cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:2px; font:inherit}
