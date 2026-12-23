@@ -203,6 +203,18 @@ section{padding:60px 0 56px}
 .tables.halves .seat .nm{font-size:13px}
 .tables.halves .seat .st,.tables.halves .seat .rl{display:none}
 .tables.halves .seat.staff .nm{font-size:11px; line-height:1.2}
+/* 휴대폰·태블릿(960px 미만): 종이 배치도를 오른쪽으로 한 번 돌린 모습
+   - 전반부 위, 후반부 아래 / 각 배치에서 B 테이블 왼쪽, A 테이블 오른쪽 (현장 세팅과 동일)
+   - 각 테이블: 종이의 위쪽 줄 → 오른쪽 열, 아래쪽 줄 → 왼쪽 열, 종이의 왼쪽 끝 → 맨 위 */
+@media (max-width:959px){
+  .tables.halves{grid-template-columns:minmax(0,1fr); gap:18px}
+  .tables.halves .phase{grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:8px}
+  .tables.halves .phase-head{order:0}
+  .tables.halves .tblcard.t-B{order:1}
+  .tables.halves .tblcard.t-A{order:2}
+  .tables.halves .seat.s1{grid-column:3}
+  .tables.halves .seat.s2{grid-column:1}
+}
 @media (min-width:760px){
   .tables.halves{gap:20px; width:min(1600px, calc(100vw - 40px)); position:relative; left:50%; transform:translateX(-50%)}
   .tables.halves .phase{gap:16px; padding:20px 18px 18px; border-radius:26px}
@@ -828,7 +840,7 @@ function renderTables() {
     }
     const maxN = Math.max(1, ...(ph.tables || []).map(t => Math.max((t.side1 || []).length, (t.side2 || []).length)));
     (ph.tables || []).forEach(t => {
-      const wrap = el("div", "tblcard");
+      const wrap = el("div", "tblcard t-" + t.key);
       const head = el("div", "tblhead");
       head.append(el("h3", null, t.key + " 테이블"));
       const grid = el("div", "tbl");
