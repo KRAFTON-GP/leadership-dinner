@@ -85,7 +85,13 @@ section{padding:60px 0 56px}
 #overview .card.group{margin-top:28px; padding:26px 22px 22px; border-radius:26px}
 #overview .card .big.mid{font-size:19px; line-height:1.45}
 .ov-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px}
-.ov-head .label{margin:0}
+.ov-head .label{margin:0; white-space:nowrap; flex-shrink:0}
+.ov-head{gap:12px}
+@media (max-width:759px){
+  .ov-people .att-break{flex-direction:column; gap:4px}
+  .ov-people .att-break span + span::before{display:none}
+  .ov-people .att-studios > div{grid-template-columns:110px 1fr}
+}
 .ov-head .total{margin:0; font-weight:800; font-size:16px}
 .as-btn{border:0; background:none; padding:2px 0; cursor:pointer; font:inherit; font-size:14px; font-weight:700; color:var(--accent-deep); text-decoration:underline; text-underline-offset:3px}
 .as-btn .chev{display:inline-block; transition:transform .2s}
